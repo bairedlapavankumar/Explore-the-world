@@ -3,7 +3,7 @@ const Destination = require("../models/destination");
 const Flight = require("../models/flight");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapToken = process.env.MAP_TOKEN || process.env.MAPBOX_TOKEN;
-const geocodingClient = mbxGeocoding({ accessToken: mapToken });
+const geocodingClient = mapToken ? mbxGeocoding({ accessToken: mapToken }) : null;
 
 module.exports.index = async (req, res) => {
     const { search = "", category = "", sort = "", minPrice = "", maxPrice = "", freeCancellation = "", breakfastIncluded = "" } = req.query;
@@ -114,16 +114,18 @@ module.exports.showlisting = async (req, res) => {
 module.exports.createlisting = async (req, res) => {
     try {
         let geometry = { type: "Point", coordinates: [77.209, 28.6139] };
-        try {
-            const response = await geocodingClient.forwardGeocode({
-                query: `${req.body.listing.location}, ${req.body.listing.country}`,
-                limit: 1,
-            }).send();
-            if (response.body.features && response.body.features.length > 0) {
-                geometry = response.body.features[0].geometry;
+        if (geocodingClient) {
+            try {
+                const response = await geocodingClient.forwardGeocode({
+                    query: `${req.body.listing.location}, ${req.body.listing.country}`,
+                    limit: 1,
+                }).send();
+                if (response.body.features && response.body.features.length > 0) {
+                    geometry = response.body.features[0].geometry;
+                }
+            } catch (geoErr) {
+                console.warn("Geocoding fallback used:", geoErr.message);
             }
-        } catch (geoErr) {
-            console.warn("Geocoding fallback used:", geoErr.message);
         }
 
         const url = req.file ? req.file.path : "/images/hotels/taj-mahal-palace.jpg";
