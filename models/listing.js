@@ -21,6 +21,59 @@ const listingSchema = new Schema({
     required: true, // Category is required
     enum: ["Beach", "Mountain", "City", "Desert", "Forest", "Snow", "Historical"] // Limited options for category
   },
+  city: String,
+  state: String,
+  airportCode: String,
+  propertyType: {
+    type: String,
+    default: "Luxury Hotel"
+  },
+  starRating: {
+    type: Number,
+    default: 4.5,
+    min: 1,
+    max: 5
+  },
+  rating: {
+    type: Number,
+    default: 4.6,
+    min: 1,
+    max: 5
+  },
+  reviewCount: {
+    type: Number,
+    default: 120
+  },
+  amenities: {
+    type: [String],
+    default: ["Free WiFi", "Breakfast Included", "Air Conditioning", "24/7 Concierge"]
+  },
+  highlights: {
+    type: [String],
+    default: []
+  },
+  gallery: [
+    {
+      url: String,
+      caption: String
+    }
+  ],
+  destinationImage: String,
+  nearbyAttractions: [
+    {
+      name: String,
+      distance: String,
+      kind: String
+    }
+  ],
+  freeCancellation: {
+    type: Boolean,
+    default: true
+  },
+  breakfastIncluded: {
+    type: Boolean,
+    default: true
+  },
   reviews: [
     {
       type: Schema.Types.ObjectId, // Reference to the Review model

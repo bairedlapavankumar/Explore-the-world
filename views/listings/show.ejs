@@ -1,239 +1,390 @@
-<% layout("/layouts/boilerplate") -%>  
-<style>
-
-  /* For screens with max-width 768px */
-  @media (max-width: 768px) {
-    .col-6 {
-      width: 100%;
-    }
-    .offset-1 {
-      margin-left: 0;
-    }
-    .show-card {
-      margin-top: 1rem;
-    }
-    .db,
-    .ds {
-      margin-top: 1rem;
-    }
-    #map {
-      height: 200px;
-      width: 100%;
-    }
-    .review-card {
-      width: 95%;
-      margin-bottom: 1rem;
-    }
-
-    /* Edit button size adjustment for smaller screens */
-    .btn {
-      width: 150px;
-      height: 45px;
-      font-size: 1rem;
-
-    }
-  }
-
-  /* For screens with max-width 576px */
-  @media (max-width: 576px) {
-    #map {
-      height: 150px;
-    }
-
-    /* Edit button size adjustment */
-    .btn {
-      width: 130px;
-      height: 40px;
-      font-size: 0.9rem;
-    }
-  }
-
-  /* For screens with max-width 480px */
-  @media (max-width: 480px) {
-    .col-6.offset-2 {
-      width: 100%;
-      margin-left: 0;
-    }
-    .col-6.offset-1 {
-      width: 100%;
-      margin-left: 0;
-    }
-    .show-card {
-      margin-top: 1rem;
-    }
-
-    /* Edit button size adjustment */
-    .btn {
-      width: 120px;
-      height: 35px;
-      font-size: 0.85rem;
-      padding: 6px 12px;
-    }
-  }
-
-  /* For screens with max-width 420px */
-  @media (max-width: 420px) {
-    .col-6 {
-      width: 100%;
-    }
-    .show-card {
-      margin-top: 1rem;
-    }
-    .db,
-    .ds {
-      margin-top: 1rem;
-    }
-    #map {
-      height: 180px;
-      width: 100%;
-      
-    }
-
-    /* Edit button size adjustment */
-    .btn {
-      width: 110px;
-      height: 30px;
-      font-size: 0.8rem;
-      padding: 6px 12px;
-    }
-  }
-
-  /* For screens with max-width 375px */
-  @media (max-width: 375px) {
-    .col-6 {
-      width: 100%;
-    }
-    .show-card {
-      margin-top: 1rem;
-    }
-    .db,
-    .ds {
-      margin-top: 1rem;
-    }
-    #map {
-      height: 160px;
-    }
-
-    /* Edit button size adjustment */
-    .btn {
-      width: 100px;
-      height: 30px;
-      font-size: 0.75rem;
-      padding: 1px 8px;
-    }
-  }
-
-  .review-card {
-    padding: 15px;
-  }
-
-  .listing-card {
-    margin-bottom: 1rem;
-  }
-
-  .btns {
-    display: flex;
-    gap: 10px;
-  }
-
-  .btn {
-    padding: 10px 20px;
-    font-size: 1rem;
-  }
-
-  .btn {
-    padding: 10px 20px;
-    font-size: 1rem;
-  }
-
-</style>
+<% layout("/layouts/boilerplate") -%>
+<%
+  const defaultCheckIn = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  const defaultCheckOut = new Date(Date.now() + 9 * 86400000).toISOString().slice(0, 10);
+%>
 
 <script>
   const mapToken = "<%= process.env.MAP_TOKEN || process.env.MAPBOX_TOKEN %>";
   const listing = <%- JSON.stringify(listing) %>;
 </script>
-<div class="row tm mt-3">
-  <div class="col-6 offset-2">
-    <h3><%= listing.title %></h3>
-  </div>
 
-  <div class="card col-6 offset-1 show-card listing-card">
-    <img src="<%= listing.image.url %>" class="card-img-top show-img" alt="listing_image">
-    <div class="card-body">
-      <p class="card-text">Owned by: <i><%= listing.owner.username %></i></p>
-      <p class="card-text"><%= listing.description %></p>
-      <p class="card-text">&#8377; <%= listing.price %></p>
-      <p class="card-text"><%= listing.location %></p>
-      <p class="card-text"><%= listing.country %></p>
+<div class="container my-4">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="/listings" class="text-decoration-none">Hotels & Stays</a></li>
+      <% if (destination) { %>
+        <li class="breadcrumb-item"><a href="/destinations/<%= destination.slug %>" class="text-decoration-none"><%= destination.name %></a></li>
+      <% } %>
+      <li class="breadcrumb-item active" aria-current="page"><%= listing.title %></li>
+    </ol>
+  </nav>
+
+  <!-- Title & Rating Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="badge bg-primary-subtle text-primary"><%= listing.propertyType || listing.category %></span>
+        <span class="text-warning small">
+          <% for (let s = 0; s < Math.round(listing.starRating || 5); s++) { %><i class="fa-solid fa-star"></i><% } %>
+        </span>
+      </div>
+      <h1 class="h2 fw-bold mb-1"><%= listing.title %></h1>
+      <p class="text-muted mb-0">
+        <i class="fa-solid fa-location-dot text-primary me-1"></i>
+        <%= listing.location %>, <%= listing.country %>
+        <% if (listing.owner && listing.owner.username) { %>
+          · Hosted by <strong><%= listing.owner.username %></strong>
+        <% } %>
+      </p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <div class="text-end">
+        <div class="fw-bold text-success">Excellent</div>
+        <small class="text-muted"><%= listing.reviewCount || listing.reviews.length %> verified reviews</small>
+      </div>
+      <span class="rating-pill fs-5 px-3 py-2">
+        <i class="fa-solid fa-star"></i> <%= (listing.rating || 4.8).toFixed(1) %>
+      </span>
     </div>
   </div>
 
-  <% if (currUser && listing.owner._id.equals(currUser._id)) { %>
-    <div class="btns">
-      <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark db col-1.5">Edit</a>
-      <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
-        <button class="btn btn-dark col-1.5 offset-2 ds">Delete</button>
-      </form>
+  <!-- Dual Real Photo Gallery: Hotel + Real Destination Landmark -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-7">
+      <div class="rounded-4 overflow-hidden shadow-sm" style="height: 390px;">
+        <img src="<%= listing.image.url %>" class="w-100 h-100" style="object-fit: cover;" alt="<%= listing.title %>">
+      </div>
     </div>
-  <% } %>
+    <div class="col-lg-5 d-flex flex-column gap-3">
+      <div class="rounded-4 overflow-hidden shadow-sm position-relative" style="height: 245px;">
+        <img src="<%= listing.destinationImage || listing.image.url %>" class="w-100 h-100" style="object-fit: cover;" alt="<%= listing.city || listing.location %> destination">
+        <span class="position-absolute bottom-0 start-0 m-3 badge bg-dark bg-opacity-75 px-3 py-2 rounded-pill">
+          <i class="fa-solid fa-camera me-1"></i> Destination View: <%= listing.city || listing.location %>
+        </span>
+      </div>
+      <div class="etw-section-card p-3 flex-grow-1 d-flex flex-column justify-content-center">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <small class="text-muted d-block">Starting Rate</small>
+            <span class="fs-3 fw-bold text-dark">&#8377;<%= (listing.price || 0).toLocaleString("en-IN") %></span>
+            <span class="text-muted small">/ night + taxes</span>
+          </div>
+          <div class="d-flex flex-column gap-1">
+            <a href="/planner?destination=<%= destination ? destination.slug : '' %>" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold">
+              <i class="fa-solid fa-route me-1"></i> Add to Trip Plan
+            </a>
+            <% if (destination) { %>
+              <a href="/destinations/<%= destination.slug %>" class="btn btn-outline-dark btn-sm rounded-pill fw-semibold">
+                Explore <%= destination.name %> Guide
+              </a>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <div class="col-6 offset-1 mb-4">
-    <% if (currUser) { %>
-      <hr/>
-      <h4>Leave a Review</h4>
-      <form action="/listings/<%= listing.id %>/reviews" method="POST" novalidate class="needs-validation">
-        <div class="mb-3 mt-3">
-          <label for="rating" class="form-label">Rating</label>
-          <fieldset class="starability-slot">
-            <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating." />
-            <input type="radio" id="first-rate1" name="review[rating]" value="1" />
-            <label for="first-rate1" title="Terrible">1 star</label>
-            <input type="radio" id="first-rate2" name="review[rating]" value="2" />
-            <label for="first-rate2" title="Not good">2 stars</label>
-            <input type="radio" id="first-rate3" name="review[rating]" value="3" />
-            <label for="first-rate3" title="Average">3 stars</label>
-            <input type="radio" id="first-rate4" name="review[rating]" value="4" />
-            <label for="first-rate4" title="Very good">4 stars</label>
-            <input type="radio" id="first-rate5" name="review[rating]" value="5" />
-            <label for="first-rate5" title="Amazing">5 stars</label>
-          </fieldset>
+  <div class="row g-4">
+    <!-- Left Column: Details, Amenities, Map, Reviews -->
+    <div class="col-lg-8">
+      <div class="etw-section-card mb-4">
+        <h4 class="fw-bold mb-2">About This Property</h4>
+        <p class="text-secondary lh-lg mb-3"><%= listing.description %></p>
+
+        <% if (listing.highlights && listing.highlights.length > 0) { %>
+          <h6 class="fw-bold mb-2">Property Highlights</h6>
+          <div class="row g-2 mb-3">
+            <% for (let hl of listing.highlights) { %>
+              <div class="col-md-6">
+                <div class="p-2 bg-light rounded-3 small fw-semibold">
+                  <i class="fa-solid fa-circle-check text-success me-2"></i><%= hl %>
+                </div>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+
+        <h6 class="fw-bold mb-2">Amenities</h6>
+        <div class="d-flex flex-wrap gap-2">
+          <% for (let am of (listing.amenities || ["Free WiFi", "Breakfast Included"])) { %>
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-semibold">
+              <i class="fa-solid fa-check me-1"></i><%= am %>
+            </span>
+          <% } %>
         </div>
-        <div class="mb-3 mt-3">
-          <label for="comment" class="form-label">Comments</label>
-          <textarea name="review[comment]" id="comment" cols="30" rows="5" class="form-control" required></textarea>
-          <div class="invalid-feedback">Please add some comments for review</div>
-        </div>
-        <button class="btn btn-outline-dark">Submit</button>
-      </form>
-    <% } %>
-    <hr/>
-    <% if (listing.reviews.length > 0) { %>
-      <div class="row">
-        <p><b>All Reviews</b></p>
-        <% for (let review of listing.reviews) { %>
-          <div class="col-12 review-card ms-3 mb-1">
-            <div class="card-body">
-              <h5 class="card-title">@<%= review.author.username %></h5>
-              <p class="starability-result card-text" data-rating="<%= review.rating %>"></p>
-              <p class="card-text"><%= review.comment %></p>
-              <% if (currUser && review.author._id.equals(currUser._id)) { %>
-                <form class="mb-3" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
-                  <button class="btn btn-sm btn-dark">Delete</button>
-                </form>
-              <% } %>
-            </div>
+
+        <% if (currUser && listing.owner && listing.owner._id.equals(currUser._id)) { %>
+          <div class="d-flex gap-2 mt-4 pt-3 border-top">
+            <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark rounded-pill px-4">Edit Property</a>
+            <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
+              <button class="btn btn-danger rounded-pill px-4">Delete Property</button>
+            </form>
           </div>
         <% } %>
       </div>
-    <% } %>
-  </div>
 
-  <div class="container">
-    <div class="row">
-      <div class="col-6 offset-1 mb-4">
-        <h3>Where you'll be</h3>
+      <!-- Nearby Attractions & Flights -->
+      <% if ((listing.nearbyAttractions && listing.nearbyAttractions.length > 0) || (flights && flights.length > 0)) { %>
+        <div class="etw-section-card mb-4">
+          <div class="row g-4">
+            <% if (listing.nearbyAttractions && listing.nearbyAttractions.length > 0) { %>
+              <div class="col-md-6">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-compass text-primary me-2"></i>Nearby Landmarks</h5>
+                <ul class="list-group list-group-flush">
+                  <% for (let attr of listing.nearbyAttractions) { %>
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                      <span><strong><%= attr.name %></strong> <small class="text-muted">(<%= attr.kind %>)</small></span>
+                      <span class="badge bg-light text-dark border"><%= attr.distance %></span>
+                    </li>
+                  <% } %>
+                </ul>
+              </div>
+            <% } %>
+            <% if (flights && flights.length > 0) { %>
+              <div class="col-md-6">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-plane-arrival text-primary me-2"></i>Flights to <%= listing.city || listing.location %></h5>
+                <div class="d-grid gap-2">
+                  <% for (let fl of flights.slice(0, 3)) { %>
+                    <a href="/flights?from=<%= fl.fromCode %>&to=<%= fl.toCode %>" class="p-2 border rounded-3 text-decoration-none text-dark bg-light d-flex justify-content-between align-items-center">
+                      <div>
+                        <div class="fw-bold small"><%= fl.fromCode %> &rarr; <%= fl.toCode %> (<%= fl.airline %>)</div>
+                        <small class="text-muted"><%= fl.departureTime %> - <%= fl.arrivalTime %> · <%= fl.duration %></small>
+                      </div>
+                      <span class="fw-bold text-primary">&#8377;<%= fl.priceEconomy.toLocaleString("en-IN") %></span>
+                    </a>
+                  <% } %>
+                </div>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Interactive Map -->
+      <div class="etw-section-card mb-4">
+        <h4 class="fw-bold mb-3"><i class="fa-solid fa-map-pin text-primary me-2"></i>Where You'll Be</h4>
         <div id="map"></div>
+      </div>
+
+      <!-- Reviews -->
+      <div class="etw-section-card">
+        <h4 class="fw-bold mb-3">Guest Reviews (<%= listing.reviews.length %>)</h4>
+        <% if (currUser) { %>
+          <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation mb-4 p-3 bg-light rounded-3">
+            <h6 class="fw-bold mb-2">Write a Review</h6>
+            <div class="mb-2">
+              <fieldset class="starability-slot">
+                <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="5" checked aria-label="No rating." />
+                <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+                <label for="first-rate1" title="Terrible">1 star</label>
+                <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+                <label for="first-rate2" title="Not good">2 stars</label>
+                <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+                <label for="first-rate3" title="Average">3 stars</label>
+                <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+                <label for="first-rate4" title="Very good">4 stars</label>
+                <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+                <label for="first-rate5" title="Amazing">5 stars</label>
+              </fieldset>
+            </div>
+            <div class="mb-3">
+              <textarea name="review[comment]" rows="3" class="form-control" placeholder="Share your experience of this stay..." required></textarea>
+              <div class="invalid-feedback">Please add comments for your review.</div>
+            </div>
+            <button class="btn btn-dark btn-sm rounded-pill px-4">Submit Review</button>
+          </form>
+        <% } else { %>
+          <p class="small text-muted mb-3"><a href="/login">Log in</a> to leave a guest review.</p>
+        <% } %>
+
+        <% if (listing.reviews.length > 0) { %>
+          <div class="d-grid gap-3">
+            <% for (let review of listing.reviews) { %>
+              <div class="p-3 border rounded-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong>@<%= review.author ? review.author.username : "Traveler" %></strong>
+                  <p class="starability-result mb-0" data-rating="<%= review.rating %>"></p>
+                </div>
+                <p class="mb-2 text-secondary"><%= review.comment %></p>
+                <% if (currUser && review.author && review.author._id.equals(currUser._id)) { %>
+                  <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                    <button class="btn btn-sm btn-outline-danger rounded-pill">Delete</button>
+                  </form>
+                <% } %>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Right Column: Sticky Booking Card -->
+    <div class="col-lg-4">
+      <div class="etw-section-card position-sticky" style="top: 90px;">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <div>
+            <span class="fs-4 fw-bold">&#8377;<span id="displayNightRate"><%= (listing.price || 0).toLocaleString("en-IN") %></span></span>
+            <span class="text-muted small">/ night</span>
+          </div>
+          <span class="badge bg-success-subtle text-success">Instant Confirm</span>
+        </div>
+
+        <form action="/bookings/hotel/<%= listing._id %>" method="POST">
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small fw-bold">Check-In</label>
+              <input type="date" id="bookCheckIn" name="checkIn" class="form-control form-control-sm" value="<%= defaultCheckIn %>" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-bold">Check-Out</label>
+              <input type="date" id="bookCheckOut" name="checkOut" class="form-control form-control-sm" value="<%= defaultCheckOut %>" required>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small fw-bold">Room Type</label>
+            <select id="bookRoomType" name="roomType" class="form-select form-select-sm">
+              <option value="Deluxe King Room">Deluxe King Room (Standard)</option>
+              <option value="Executive Club Room">Executive Club Room (+25%)</option>
+              <option value="Royal Heritage Suite">Royal Heritage Suite (+45%)</option>
+            </select>
+          </div>
+
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small fw-bold">Guests</label>
+              <select name="guests" class="form-select form-select-sm">
+                <option value="1">1 Guest</option>
+                <option value="2" selected>2 Guests</option>
+                <option value="3">3 Guests</option>
+                <option value="4">4 Guests</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-bold">Rooms</label>
+              <select id="bookRooms" name="rooms" class="form-select form-select-sm">
+                <option value="1" selected>1 Room</option>
+                <option value="2">2 Rooms</option>
+                <option value="3">3 Rooms</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small fw-bold">Promo Code</label>
+            <input type="text" id="bookPromo" name="promoCode" class="form-control form-control-sm" placeholder="Try STAYLUXE or MMTSUPER">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Lead Guest Name</label>
+            <input type="text" name="leadGuestName" class="form-control form-control-sm" value="<%= currUser ? currUser.username : '' %>" placeholder="Full name" required>
+          </div>
+
+          <!-- Live Price Breakdown -->
+          <div class="p-3 bg-light rounded-3 mb-3 small">
+            <div class="d-flex justify-content-between mb-1">
+              <span id="nightsLabel">2 Nights × 1 Room</span>
+              <span id="baseFareText">&#8377;0</span>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span>Taxes & GST (18%)</span>
+              <span id="gstText">&#8377;0</span>
+            </div>
+            <div class="d-flex justify-content-between mb-1 text-success" id="promoRow" style="display:none !important;">
+              <span>Promo Discount</span>
+              <span id="promoDiscountText">-&#8377;0</span>
+            </div>
+            <hr class="my-2">
+            <div class="d-flex justify-content-between fw-bold fs-6">
+              <span>Total Payable</span>
+              <span id="totalFareText" class="text-primary">&#8377;0</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn mmt-search-cta w-100 py-2 fs-6">
+            <%= currUser ? "Book This Stay" : "Login to Book Stay" %>
+          </button>
+        </form>
       </div>
     </div>
   </div>
-  <script src="/js/map.js"></script>
+
+  <!-- Related Hotels -->
+  <% if (relatedHotels && relatedHotels.length > 0) { %>
+    <section class="mt-5">
+      <h4 class="fw-bold mb-3">Similar Iconic Stays You May Like</h4>
+      <div class="row g-3">
+        <% for (let rel of relatedHotels) { %>
+          <div class="col-md-4">
+            <a href="/listings/<%= rel._id %>" class="hotel-card text-decoration-none text-dark">
+              <div class="hotel-img-wrap" style="height: 180px;">
+                <img src="<%= rel.image.url %>" alt="<%= rel.title %>">
+              </div>
+              <div class="p-3">
+                <h6 class="fw-bold mb-1"><%= rel.title %></h6>
+                <small class="text-muted d-block mb-2"><%= rel.location %></small>
+                <div class="fw-bold text-primary">&#8377;<%= (rel.price || 0).toLocaleString("en-IN") %> / night</div>
+              </div>
+            </a>
+          </div>
+        <% } %>
+      </div>
+    </section>
+  <% } %>
+</div>
+
+<script src="/js/map.js"></script>
+<script>
+  const baseRate = <%= listing.price || 0 %>;
+  const checkInEl = document.getElementById("bookCheckIn");
+  const checkOutEl = document.getElementById("bookCheckOut");
+  const roomTypeEl = document.getElementById("bookRoomType");
+  const roomsEl = document.getElementById("bookRooms");
+  const promoEl = document.getElementById("bookPromo");
+
+  function updateHotelPrice() {
+    const d1 = new Date(checkInEl.value);
+    const d2 = new Date(checkOutEl.value);
+    let nights = 2;
+    if (!isNaN(d1) && !isNaN(d2) && d2 > d1) {
+      nights = Math.max(1, Math.round((d2 - d1) / 86400000));
+    }
+    const rooms = Number(roomsEl.value) || 1;
+    let mult = 1;
+    if (roomTypeEl.value.includes("Suite")) mult = 1.45;
+    else if (roomTypeEl.value.includes("Club")) mult = 1.25;
+
+    const nightRate = Math.round(baseRate * mult);
+    const base = nightRate * nights * rooms;
+    const gst = Math.round(base * 0.18);
+    let total = base + gst;
+
+    const code = (promoEl.value || "").trim().toUpperCase();
+    let disc = 0;
+    if (code === "STAYLUXE") disc = Math.min(3500, Math.round(total * 0.15));
+    else if (code === "MMTSUPER") disc = Math.min(1200, Math.max(0, total - 500));
+    else if (code === "EXPLORE20") disc = Math.min(4000, Math.round(total * 0.20));
+    total -= disc;
+
+    document.getElementById("displayNightRate").textContent = nightRate.toLocaleString("en-IN");
+    document.getElementById("nightsLabel").textContent = `${nights} Night(s) × ${rooms} Room(s)`;
+    document.getElementById("baseFareText").textContent = "₹" + base.toLocaleString("en-IN");
+    document.getElementById("gstText").textContent = "₹" + gst.toLocaleString("en-IN");
+    const promoRow = document.getElementById("promoRow");
+    if (disc > 0) {
+      promoRow.style.setProperty("display", "flex", "important");
+      document.getElementById("promoDiscountText").textContent = "-₹" + disc.toLocaleString("en-IN");
+    } else {
+      promoRow.style.setProperty("display", "none", "important");
+    }
+    document.getElementById("totalFareText").textContent = "₹" + total.toLocaleString("en-IN");
+  }
+
+  [checkInEl, checkOutEl, roomTypeEl, roomsEl, promoEl].forEach(el => {
+    if (el) el.addEventListener("input", updateHotelPrice);
+    if (el) el.addEventListener("change", updateHotelPrice);
+  });
+  updateHotelPrice();
+</script>

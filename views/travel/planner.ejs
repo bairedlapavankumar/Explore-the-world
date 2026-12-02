@@ -1,0 +1,260 @@
+<% layout("/layouts/boilerplate") %>
+
+<section class="mmt-hero py-4">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <h1 class="fw-bold fs-2 mb-1"><i class="fa-solid fa-route text-info me-2"></i>Interactive Travel Planner</h1>
+        <p class="mmt-hero-subtitle mb-0">Choose your destination, combine real flights & hotels, customize day-by-day activities, and save your itinerary.</p>
+      </div>
+      <% if (selectedDest) { %>
+        <a href="/destinations/<%= selectedDest.slug %>" class="btn btn-outline-light btn-sm rounded-pill">
+          View <%= selectedDest.name %> Guide &rarr;
+        </a>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<div class="container my-4">
+  <div class="row g-4">
+    <!-- Itinerary Builder Form -->
+    <div class="col-lg-8">
+      <div class="etw-section-card">
+        <h4 class="fw-bold mb-3">Build Your Custom Trip Plan</h4>
+        <form id="plannerForm" action="/planner" method="POST">
+          <input type="hidden" name="daysJson" id="daysJsonInput">
+          <input type="hidden" name="destinationName" id="destNameInput" value="<%= selectedDest ? selectedDest.name : '' %>">
+          <input type="hidden" name="destinationSlug" id="destSlugInput" value="<%= selectedDest ? selectedDest.slug : '' %>">
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Trip Title</label>
+              <input type="text" id="tripTitleInput" name="title" class="form-control" value="My <%= selectedDest ? selectedDest.name : 'Dream' %> Escape" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Destination</label>
+              <select id="plannerDestSelect" class="form-select" onchange="window.location.href='/planner?destination=' + this.value">
+                <% for (let d of destinations) { %>
+                  <option value="<%= d.slug %>" <%= selectedDest && selectedDest.slug === d.slug ? "selected" : "" %>>
+                    <%= d.name %>, <%= d.country %> (<%= d.airportCode %>)
+                  </option>
+                <% } %>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">Origin City</label>
+              <select name="originCity" class="form-select">
+                <option value="New Delhi">New Delhi (DEL)</option>
+                <option value="Mumbai">Mumbai (BOM)</option>
+                <option value="Bengaluru">Bengaluru (BLR)</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">Start Date</label>
+              <input type="date" id="planStartDate" name="startDate" class="form-control" value="<%= new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10) %>">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">End Date</label>
+              <input type="date" id="planEndDate" name="endDate" class="form-control" value="<%= new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10) %>">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">Travellers</label>
+              <input type="number" id="planTravelers" name="travelers" class="form-control" min="1" max="12" value="2">
+            </div>
+          </div>
+
+          <!-- Flight & Hotel Selection -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold"><i class="fa-solid fa-plane text-primary me-1"></i>Select Flight</label>
+              <select id="planFlightSelect" name="selectedFlight" class="form-select">
+                <option value="" data-price="0">-- Choose a Flight --</option>
+                <% for (let fl of flights) { %>
+                  <% const isMatch = selectedDest && (fl.toCode === selectedDest.airportCode); %>
+                  <option value="<%= fl._id %>" data-price="<%= fl.priceEconomy %>" <%= isMatch ? "selected" : "" %>>
+                    <%= fl.fromCode %> → <%= fl.toCode %> | <%= fl.airline %> (<%= fl.departureTime %>) - ₹<%= fl.priceEconomy.toLocaleString("en-IN") %>
+                  </option>
+                <% } %>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold"><i class="fa-solid fa-hotel text-primary me-1"></i>Select Hotel Stay</label>
+              <select id="planHotelSelect" name="selectedHotel" class="form-select">
+                <option value="" data-price="0">-- Choose a Real Hotel --</option>
+                <% for (let h of hotels) { %>
+                  <% const isHotelMatch = selectedDest && (h.airportCode === selectedDest.airportCode || (h.city && selectedDest.name.toLowerCase().includes(h.city.toLowerCase()))); %>
+                  <option value="<%= h._id %>" data-price="<%= h.price %>" <%= isHotelMatch ? "selected" : "" %>>
+                    <%= h.title %> - ₹<%= h.price.toLocaleString("en-IN") %>/night
+                  </option>
+                <% } %>
+              </select>
+            </div>
+          </div>
+
+          <!-- Day-by-Day Interactive Itinerary -->
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="fw-bold mb-0">Day-by-Day Itinerary</h5>
+            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill" onclick="addDay()">
+              <i class="fa-solid fa-plus me-1"></i>Add Day
+            </button>
+          </div>
+          <div id="daysContainer" class="d-grid gap-3 mb-4"></div>
+
+          <input type="hidden" name="budget" id="planBudgetInput" value="45000">
+          <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded-3 border">
+            <div>
+              <small class="text-muted d-block">Estimated Total Trip Budget</small>
+              <span class="fs-4 fw-bold text-primary" id="estimatedTotalText">&#8377;0</span>
+              <small class="text-muted" id="budgetBreakdownText"></small>
+            </div>
+            <button type="submit" class="btn etw-btn-primary px-4">
+              <i class="fa-solid fa-bookmark me-1"></i> <%= currUser ? "Save Trip Plan" : "Login to Save Plan" %>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right Sidebar: Destination Preview + Saved Plans -->
+    <div class="col-lg-4">
+      <% if (selectedDest) { %>
+        <div class="etw-section-card p-0 overflow-hidden mb-4">
+          <img src="<%= selectedDest.imageUrl %>" alt="<%= selectedDest.name %>" class="w-100" style="height: 190px; object-fit: cover;">
+          <div class="p-3">
+            <span class="badge bg-primary-subtle text-primary mb-1"><%= selectedDest.airportCode %> · <%= selectedDest.bestTimeToVisit %></span>
+            <h5 class="fw-bold mb-1"><%= selectedDest.name %></h5>
+            <p class="small text-muted mb-2"><%= selectedDest.tagline %></p>
+            <div class="d-flex flex-wrap gap-1">
+              <% for (let hl of selectedDest.highlights) { %>
+                <span class="amenity-chip"><%= hl %></span>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="etw-section-card">
+        <h5 class="fw-bold mb-3"><i class="fa-solid fa-suitcase me-2 text-primary"></i>Your Saved Itineraries</h5>
+        <% if (!currUser) { %>
+          <p class="small text-muted mb-2">Log in to save unlimited trip plans and access them anytime.</p>
+          <a href="/login" class="btn btn-outline-primary btn-sm rounded-pill">Log In</a>
+        <% } else if (savedPlans.length === 0) { %>
+          <p class="small text-muted mb-0">No saved plans yet. Customize the itinerary on the left and click Save Trip Plan!</p>
+        <% } else { %>
+          <div class="d-grid gap-2">
+            <% for (let plan of savedPlans) { %>
+              <div class="p-3 border rounded-3 bg-light">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <div class="fw-bold"><%= plan.title %></div>
+                    <small class="text-muted d-block"><%= plan.originCity %> &rarr; <%= plan.destinationName %> · <%= plan.travelers %> Pax</small>
+                    <small class="text-primary fw-semibold">Est. &#8377;<%= (plan.budget || 0).toLocaleString("en-IN") %></small>
+                  </div>
+                  <form action="/planner/<%= plan._id %>/delete" method="POST">
+                    <button class="btn btn-sm btn-outline-danger rounded-pill" title="Delete">&times;</button>
+                  </form>
+                </div>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const initialItinerary = <%- JSON.stringify(selectedDest && selectedDest.suggestedItinerary ? selectedDest.suggestedItinerary : [{ day: 1, title: "Arrival & Exploration", activities: ["Check-in at hotel", "Local sightseeing"] }]) %>;
+
+  let daysState = initialItinerary.map((d, idx) => ({
+    dayNumber: d.day || idx + 1,
+    title: d.title || `Day ${idx + 1}`,
+    activities: (d.activities || []).map((a, aIdx) => ({
+      time: aIdx === 0 ? "09:30 AM" : (aIdx === 1 ? "02:00 PM" : "07:00 PM"),
+      place: a,
+      category: "Sightseeing",
+      cost: 800
+    }))
+  }));
+
+  function renderDays() {
+    const container = document.getElementById("daysContainer");
+    container.innerHTML = "";
+    daysState.forEach((day, dIdx) => {
+      const card = document.createElement("div");
+      card.className = "p-3 border rounded-3 bg-light";
+      card.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+          <div class="d-flex align-items-center gap-2 flex-grow-1">
+            <span class="badge bg-primary">Day ${dIdx + 1}</span>
+            <input type="text" class="form-control form-control-sm fw-bold" value="${day.title}" onchange="daysState[${dIdx}].title=this.value; syncState();">
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="addActivity(${dIdx})">+ Activity</button>
+        </div>
+        <div class="d-grid gap-2">
+          ${day.activities.map((act, aIdx) => `
+            <div class="row g-2 align-items-center">
+              <div class="col-3">
+                <input type="text" class="form-control form-control-sm" value="${act.time}" onchange="daysState[${dIdx}].activities[${aIdx}].time=this.value; syncState();">
+              </div>
+              <div class="col-6">
+                <input type="text" class="form-control form-control-sm" value="${act.place}" onchange="daysState[${dIdx}].activities[${aIdx}].place=this.value; syncState();">
+              </div>
+              <div class="col-2">
+                <input type="number" class="form-control form-control-sm" value="${act.cost}" onchange="daysState[${dIdx}].activities[${aIdx}].cost=Number(this.value)||0; syncState();">
+              </div>
+              <div class="col-1 text-end">
+                <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeActivity(${dIdx}, ${aIdx})">&times;</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      container.appendChild(card);
+    });
+    syncState();
+  }
+
+  function addDay() {
+    daysState.push({
+      dayNumber: daysState.length + 1,
+      title: `Day ${daysState.length + 1} Exploration`,
+      activities: [{ time: "10:00 AM", place: "Local Sightseeing", category: "Sightseeing", cost: 1000 }]
+    });
+    renderDays();
+  }
+
+  function addActivity(dIdx) {
+    daysState[dIdx].activities.push({ time: "04:00 PM", place: "New Landmark / Dining", category: "Activity", cost: 1200 });
+    renderDays();
+  }
+
+  function removeActivity(dIdx, aIdx) {
+    daysState[dIdx].activities.splice(aIdx, 1);
+    renderDays();
+  }
+
+  function syncState() {
+    document.getElementById("daysJsonInput").value = JSON.stringify(daysState);
+    const flightSel = document.getElementById("planFlightSelect");
+    const hotelSel = document.getElementById("planHotelSelect");
+    const flightUnit = Number(flightSel.options[flightSel.selectedIndex]?.dataset.price || 0);
+    const hotelNight = Number(hotelSel.options[hotelSel.selectedIndex]?.dataset.price || 0);
+    const pax = Math.max(1, Number(document.getElementById("planTravelers").value) || 2);
+    const nights = Math.max(1, daysState.length);
+    const actCost = daysState.reduce((acc, d) => acc + d.activities.reduce((s, a) => s + (Number(a.cost) || 0), 0), 0) * pax;
+    const total = (flightUnit * pax) + (hotelNight * nights) + actCost;
+
+    document.getElementById("planBudgetInput").value = total;
+    document.getElementById("estimatedTotalText").textContent = "₹" + total.toLocaleString("en-IN");
+    document.getElementById("budgetBreakdownText").textContent = `(${pax} Pax · ${nights} Nights · Flights + Hotel + Activities)`;
+  }
+
+  ["planFlightSelect", "planHotelSelect", "planTravelers"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", syncState);
+  });
+
+  renderDays();
+</script>

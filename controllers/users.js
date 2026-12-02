@@ -29,8 +29,9 @@ module.exports.renderLoginForm = (req, res) => {
 
 
 module.exports.login=async (req, res) => {
-    req.flash("success","Welcome to Wanderlust! You are logged in.");
-    res.redirect("/dashboard");
+    req.flash("success","Welcome back to ExploreWorld!");
+    const redirectUrl = res.locals.redirectUrl || "/dashboard";
+    res.redirect(redirectUrl);
   };
 
 

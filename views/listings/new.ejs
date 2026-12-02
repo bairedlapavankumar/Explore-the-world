@@ -1,8 +1,8 @@
 <% layout("/layouts/boilerplate")%>
-<div class="row mt-3">
-    <div class="col-8 offset-2">
-        <br>
-        <h2>Create new listing</h2>
+<div class="container my-4">
+<div class="row justify-content-center">
+    <div class="col-lg-8 etw-section-card p-4">
+        <h2 class="fw-bold mb-3">List a Hotel or Property</h2>
         <form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
             <div class="mb-3">
                 <label for="title" class="form-label">Title</label>
@@ -57,7 +57,8 @@
                 <div class="invalid-feedback">Please select a category.</div>
             </div>
 
-            <button class="btn btn-dark mt-3">Add</button>
+            <button class="btn etw-btn-primary mt-3">Publish Property</button>
         </form>
     </div>
+</div>
 </div>

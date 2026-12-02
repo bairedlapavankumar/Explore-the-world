@@ -1,0 +1,177 @@
+<% layout("/layouts/boilerplate") %>
+<script>
+  const mapToken = "<%= process.env.MAP_TOKEN || process.env.MAPBOX_TOKEN %>";
+  const listing = <%- JSON.stringify(destination) %>;
+</script>
+
+<!-- Destination Hero Banner -->
+<section class="position-relative" style="height: 390px; overflow: hidden;">
+  <img src="<%= destination.imageUrl %>" alt="<%= destination.name %>" class="w-100 h-100" style="object-fit: cover;">
+  <div class="position-absolute inset-0 w-100 h-100 d-flex align-items-end" style="top:0; left:0; background: linear-gradient(180deg, rgba(5,19,34,0.15) 20%, rgba(5,19,34,0.88) 100%);">
+    <div class="container pb-4 text-white">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+          <span class="badge bg-primary rounded-pill px-3 py-2 mb-2"><%= destination.country %> · <%= destination.category %> · Airport: <%= destination.airportCode %></span>
+          <h1 class="display-5 fw-bold mb-1"><%= destination.name %></h1>
+          <p class="lead mb-0 text-white-75"><%= destination.tagline %></p>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="/planner?destination=<%= destination.slug %>" class="btn etw-btn-primary">
+            <i class="fa-solid fa-route me-1"></i> Customize Trip Plan
+          </a>
+          <a href="/flights?from=DEL&to=<%= destination.airportCode %>" class="btn btn-light rounded-pill fw-bold px-3">
+            <i class="fa-solid fa-plane me-1"></i> Flights to <%= destination.airportCode %>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container my-4">
+  <!-- Quick Info Strip -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+      <div class="etw-section-card p-3 h-100">
+        <small class="text-muted d-block">Best Time to Visit</small>
+        <strong class="fs-6"><i class="fa-regular fa-calendar text-primary me-1"></i><%= destination.bestTimeToVisit %></strong>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="etw-section-card p-3 h-100">
+        <small class="text-muted d-block">Ideal Duration</small>
+        <strong class="fs-6"><i class="fa-regular fa-clock text-primary me-1"></i><%= destination.idealDuration %></strong>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="etw-section-card p-3 h-100">
+        <small class="text-muted d-block">Nearest Airport</small>
+        <strong class="fs-6"><i class="fa-solid fa-plane-arrival text-primary me-1"></i><%= destination.airportCode %></strong>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="etw-section-card p-3 h-100">
+        <small class="text-muted d-block">Avg. Stay / Night</small>
+        <strong class="fs-6 text-success">&#8377;<%= destination.avgHotelPrice.toLocaleString("en-IN") %>+</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <!-- Overview & Highlights -->
+      <div class="etw-section-card mb-4">
+        <h3 class="fw-bold mb-2">About <%= destination.name %></h3>
+        <p class="text-secondary lh-lg"><%= destination.description %></p>
+        <h6 class="fw-bold mt-3 mb-2">Top Landmarks & Experiences</h6>
+        <div class="d-flex flex-wrap gap-2">
+          <% for (let hl of destination.highlights) { %>
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-semibold">
+              <i class="fa-solid fa-location-dot me-1"></i><%= hl %>
+            </span>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Suggested Itinerary -->
+      <div class="etw-section-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fw-bold mb-0"><i class="fa-solid fa-calendar-days text-primary me-2"></i>Recommended Itinerary</h4>
+          <a href="/planner?destination=<%= destination.slug %>" class="btn btn-sm btn-outline-primary rounded-pill">Edit in Trip Planner</a>
+        </div>
+        <div class="d-grid gap-3">
+          <% for (let day of destination.suggestedItinerary) { %>
+            <div class="p-3 border rounded-3 bg-light">
+              <h6 class="fw-bold text-primary mb-2">Day <%= day.day %>: <%= day.title %></h6>
+              <ul class="mb-0 small text-secondary">
+                <% for (let act of day.activities) { %>
+                  <li class="mb-1"><%= act %></li>
+                <% } %>
+              </ul>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Real Hotels in Destination -->
+      <div class="etw-section-card mb-4">
+        <h4 class="fw-bold mb-3">Verified Hotels in <%= destination.name %></h4>
+        <% if (hotels.length === 0) { %>
+          <p class="text-muted">Explore all our luxury hotels in <a href="/listings">Hotels & Stays</a>.</p>
+        <% } else { %>
+          <div class="row g-3">
+            <% for (let h of hotels) { %>
+              <div class="col-md-6">
+                <a href="/listings/<%= h._id %>" class="hotel-card text-decoration-none text-dark">
+                  <div class="hotel-img-wrap" style="height: 175px;">
+                    <img src="<%= h.image.url %>" alt="<%= h.title %>">
+                    <span class="position-absolute top-0 end-0 m-2 rating-pill"><i class="fa-solid fa-star"></i> <%= (h.rating || 4.8).toFixed(1) %></span>
+                  </div>
+                  <div class="p-3">
+                    <h6 class="fw-bold mb-1"><%= h.title %></h6>
+                    <small class="text-muted d-block mb-2"><%= h.location %></small>
+                    <div class="fw-bold text-primary">&#8377;<%= h.price.toLocaleString("en-IN") %> / night</div>
+                  </div>
+                </a>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Right Sidebar: Map + Flights + Book Holiday Package -->
+    <div class="col-lg-4">
+      <div class="etw-section-card mb-4">
+        <h5 class="fw-bold mb-2">Book <%= destination.name %> Holiday Package</h5>
+        <p class="small text-muted mb-3">Includes round-trip flight estimate + 3 nights hotel + sightseeing with 12% bundle savings.</p>
+        <form action="/bookings/package/<%= destination.slug %>" method="POST">
+          <div class="mb-2">
+            <label class="form-label small fw-bold">Travel Date</label>
+            <input type="date" name="checkIn" class="form-control form-control-sm" value="<%= new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10) %>" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-bold">Travellers</label>
+            <select name="guests" class="form-select form-select-sm">
+              <option value="1">1 Traveller</option>
+              <option value="2" selected>2 Travellers</option>
+              <option value="3">3 Travellers</option>
+              <option value="4">4 Travellers</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Promo Code</label>
+            <input type="text" name="promoCode" class="form-control form-control-sm" placeholder="Try EXPLORE20">
+          </div>
+          <button type="submit" class="btn mmt-search-cta w-100 py-2 fs-6">
+            <%= currUser ? "Book Package Now" : "Login to Book Package" %>
+          </button>
+        </form>
+      </div>
+
+      <% if (flights.length > 0) { %>
+        <div class="etw-section-card mb-4">
+          <h5 class="fw-bold mb-3">Flights to <%= destination.airportCode %></h5>
+          <div class="d-grid gap-2">
+            <% for (let fl of flights.slice(0, 4)) { %>
+              <a href="/flights?from=<%= fl.fromCode %>&to=<%= fl.toCode %>" class="p-2 border rounded-3 text-decoration-none text-dark bg-light d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="fw-bold small"><%= fl.fromCode %> &rarr; <%= fl.toCode %> · <%= fl.airline %></div>
+                  <small class="text-muted"><%= fl.departureTime %> - <%= fl.arrivalTime %> (<%= fl.duration %>)</small>
+                </div>
+                <span class="fw-bold text-primary">&#8377;<%= fl.priceEconomy.toLocaleString("en-IN") %></span>
+              </a>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="etw-section-card">
+        <h5 class="fw-bold mb-2">Location Map</h5>
+        <div id="map" style="height: 280px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/map.js"></script>

@@ -1,213 +1,543 @@
 <% layout("/layouts/boilerplate") %>
-<%= success %>
-<style>
-    /* Change button background color to red */
-    .custom-red-button {
-    background-color: red; /* Set background color to red */
-    color: white; /* Change text color to white for better contrast */
-    transition: background-color 0.3s; /* Smooth transition for hover effect */
-  }
 
-  /* Change background color to blue on hover */
-  .custom-red-button:hover {
-    background-color: blue; /* Change background color to blue on hover */
-  }
+<%
+  const activeCat = (query && query.category) ? query.category : "";
+  const activeSearch = (query && query.search) ? query.search : "";
+  const activeSort = (query && query.sort) ? query.sort : "";
+  const todayStr = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  const returnStr = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+%>
 
-  /* Center the placeholder text */
-  .search-input {
-    text-align: center; /* Center the text inside the input */
-  }
+<!-- MakeMyTrip-Style Deep Navy Hero + Floating Multi-Service Search Widget -->
+<section class="mmt-hero">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+      <div>
+        <h1 class="fw-bold fs-3 mb-1">Plan Your Next Journey with Real Places & Stays</h1>
+        <p class="mmt-hero-subtitle mb-0">Compare flights, book iconic real hotels, explore curated destination guides & build day-by-day itineraries.</p>
+      </div>
+      <div class="d-flex align-items-center gap-2 small text-white-50">
+        <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 px-3 py-2 rounded-pill">
+          <i class="fa-solid fa-location-dot text-info me-1"></i> <%= destinations.length %> Real Destinations
+        </span>
+        <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 px-3 py-2 rounded-pill">
+          <i class="fa-solid fa-hotel text-warning me-1"></i> <%= allListings.length %> Verified Hotels
+        </span>
+      </div>
+    </div>
 
-  /* CSS for aligning the search form to the left */
-  .left-align {
-    display: flex;
-    justify-content: flex-start; /* Keeps content on the left */
-  }
+    <!-- Overlapping Service Tab Bar -->
+    <div class="text-center">
+      <div class="mmt-service-tabs" role="tablist">
+        <button type="button" class="mmt-service-tab active" data-tab="flights">
+          <i class="fa-solid fa-plane-departure"></i>
+          <span>Flights</span>
+        </button>
+        <button type="button" class="mmt-service-tab" data-tab="hotels">
+          <i class="fa-solid fa-hotel"></i>
+          <span>Hotels & Stays</span>
+        </button>
+        <button type="button" class="mmt-service-tab" data-tab="holidays">
+          <i class="fa-solid fa-umbrella-beach"></i>
+          <span>Holiday Packages</span>
+        </button>
+        <a href="/destinations" class="mmt-service-tab">
+          <i class="fa-solid fa-map-location-dot"></i>
+          <span>Destinations</span>
+        </a>
+        <button type="button" class="mmt-service-tab" data-tab="planner">
+          <i class="fa-solid fa-route"></i>
+          <span>Trip Planner</span>
+        </button>
+      </div>
+    </div>
 
-  /* Additional padding or margins if needed to adjust left positioning */
-  .search-container {
-    padding-left: 10rem; /* Adjust padding to position further from the edge */
-  }
+    <!-- Floating Search Card -->
+    <div class="mmt-search-widget">
+      <!-- TAB 1: FLIGHTS -->
+      <form id="tab-flights" class="mmt-tab-pane" action="/flights" method="GET">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div class="d-flex gap-3">
+            <label class="form-check-label fw-semibold small d-flex align-items-center gap-1" style="cursor:pointer;">
+              <input class="form-check-input mt-0" type="radio" name="tripType" value="oneway" checked> One Way
+            </label>
+            <label class="form-check-label fw-semibold small d-flex align-items-center gap-1" style="cursor:pointer;">
+              <input class="form-check-input mt-0" type="radio" name="tripType" value="roundtrip"> Round Trip
+            </label>
+          </div>
+          <span class="small text-muted fw-semibold"><i class="fa-solid fa-shield-check text-success me-1"></i>Book Domestic & International Flights</span>
+        </div>
 
-  #filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-  .filter {
-    text-align: center;
-    margin-right: 2rem;
-    margin-top: 2rem;
-    opacity: 0.7;
-  }
-  .filter:hover {
-    opacity: 1; /* Fixed opacity to a maximum of 1 */
-    cursor: pointer;
-    color: blue;
-  } 
-  .filter p {
-    font-size: 0.8rem;
-  }
-  .tax_info {
-    display: none;
-  }
-  .tax-toggle {
-    border: 2px solid black;
-    border-radius: 0.5rem;
-    margin-left: 2rem;
-    align-items: center;
-    display: flex;
-    padding: 5px 25px;
-  }
- /* Default search container and button size */
- .search-container {
-    width: 50%; /* Adjust the container width for larger screens */
-  }
-  
-  .search-button {
-    width: auto; /* Default button width */
-    padding: 10px 20px; /* Default padding for button */
-    font-size: 1rem; /* Default font size */
-  }
-  
+        <div class="row g-2 align-items-stretch position-relative">
+          <div class="col-lg-3 col-md-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label" for="heroFrom">From</label>
+              <select id="heroFrom" name="from" class="mmt-field-select">
+                <option value="DEL" selected>New Delhi (DEL)</option>
+                <option value="BOM">Mumbai (BOM)</option>
+                <option value="BLR">Bengaluru (BLR)</option>
+                <option value="GOI">Goa (GOI)</option>
+              </select>
+              <small class="text-muted d-block text-truncate" id="heroFromSub">Indira Gandhi Intl Airport</small>
+            </div>
+          </div>
 
-@media (max-width: 480px) {
-  .search-container {
-    width: 90%; /* Make container more flexible on small screens */
-    padding-left: 1.5rem;
-    display: flex;
-    flex-direction: column; /* Stack input and button vertically */
-  }
-  .search-input {
-    width: 100%; /* Make input take full width */
-    margin-bottom: 10px; /* Add space between input and button */
-  }
-  .search-button {
-    width: 25%; /* Make button take full width */
-    padding: 10px; /* Increase padding for better touch targets */
-    font-size: 0.8rem;
-    height: 40px; /* Adjust font size for readability */
-  }
-}
+          <div class="col-lg-1 d-none d-lg-flex align-items-center justify-content-center">
+            <button type="button" id="swapAirportsBtn" class="mmt-swap-btn" title="Swap origin and destination">
+              <i class="fa-solid fa-arrow-right-arrow-left"></i>
+            </button>
+          </div>
 
-@media (max-width: 420px) {
-  .search-container {
-    width: 90%; /* Further decrease the container width */
-    padding-left: 1.5rem;
-  }
-  .search-input {
-    width: 100%; /* Input takes full width */
-  }
-  .search-button {
-    width: 30%; /* Button takes full width */
-    padding: 12px;
-    font-size: 0.8rem; /* Slightly increase font size */
-  }
-}
+          <div class="col-lg-3 col-md-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label" for="heroTo">To</label>
+              <select id="heroTo" name="to" class="mmt-field-select">
+                <option value="GOI" selected>Goa (GOI)</option>
+                <option value="BOM">Mumbai (BOM)</option>
+                <option value="DEL">New Delhi (DEL)</option>
+                <option value="UDR">Udaipur (UDR)</option>
+                <option value="JAI">Jaipur (JAI)</option>
+                <option value="IXL">Leh-Ladakh (IXL)</option>
+                <option value="SXR">Gulmarg / Srinagar (SXR)</option>
+                <option value="KUU">Manali / Kullu (KUU)</option>
+                <option value="COK">Munnar / Kochi (COK)</option>
+                <option value="IXZ">Andaman (IXZ)</option>
+                <option value="DED">Rishikesh / Dehradun (DED)</option>
+                <option value="JSA">Jaisalmer (JSA)</option>
+                <option value="DXB">Dubai (DXB)</option>
+                <option value="SIN">Singapore (SIN)</option>
+                <option value="DPS">Bali (DPS)</option>
+                <option value="CDG">Paris (CDG)</option>
+                <option value="JTR">Santorini (JTR)</option>
+                <option value="ZRH">Zermatt / Zurich (ZRH)</option>
+              </select>
+              <small class="text-muted d-block text-truncate">Select Destination Airport</small>
+            </div>
+          </div>
 
-@media (max-width: 375px) {
-  .search-container {
-    width: 80%; /* Further reduce the container width for very small screens */
-    padding-left: 0.5rem;
-  }
-  .search-input {
-    width: 80%;
-  }
-  .search-button {
-    width: 25%; /* Button takes full width */
-    padding: 11px;
-    font-size: 0.8rem; /* Increase font size for smaller screens */
-  }
-}
+          <div class="col-lg-2 col-md-4">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label" for="heroDepart">Departure</label>
+              <input id="heroDepart" type="date" name="departDate" class="mmt-field-input" value="<%= todayStr %>">
+              <small class="text-muted d-block">Flexible Dates</small>
+            </div>
+          </div>
 
-@media (max-width: 320px) {
-  .search-container {
-    width:80%; /* Maximize container size for very narrow screens */
-    padding-left: 0.5rem;
-  }
-  .search-input {
-    width: 80%;
-  }
-  .search-button {
-    width: 37%; /* Button takes full width */
-    padding: 8px; /* Increase padding for better touch targets */
-    font-size: 0.8rem; /* Increase font size for better readability */
-  }
-}
-</style>
+          <div class="col-lg-3 col-md-8">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label" for="heroPax">Travellers & Class</label>
+              <div class="d-flex gap-2 align-items-center">
+                <select id="heroPax" name="passengers" class="mmt-field-select" style="width:45%;">
+                  <option value="1">1 Traveller</option>
+                  <option value="2" selected>2 Travellers</option>
+                  <option value="3">3 Travellers</option>
+                  <option value="4">4 Travellers</option>
+                </select>
+                <select name="cabinClass" class="mmt-field-select" style="width:55%;">
+                  <option value="Economy" selected>Economy</option>
+                  <option value="Business">Business</option>
+                </select>
+              </div>
+              <small class="text-muted d-block">Instant E-Ticket Confirmation</small>
+            </div>
+          </div>
+        </div>
 
-<div id="filters">
-  <!-- Filter buttons for categories -->
-  <div class="filter" onclick="filterListings('Beach')">
-    <div><i class="fa-solid fa-umbrella-beach"></i></div>
-    <p>Beach</p> 
-  </div> 
-  <div class="filter" onclick="filterListings('Mountain')">
-    <div><i class="fa-solid fa-mountain"></i></div>
-    <p>Mountain</p> 
-  </div> 
-  <div class="filter" onclick="filterListings('City')">
-    <div><i class="fa-solid fa-city"></i></div>
-    <p>City</p> 
-  </div> 
-  <div class="filter" onclick="filterListings('Snow')">
-    <div><i class="fa-solid fa-snowman"></i></div>
-    <p>Snow</p> 
-  </div> 
-  <div class="filter" onclick="filterListings('Forest')">
-    <div><i class="fa-solid fa-tree"></i></div>
-    <p>Forest</p> 
-  </div> 
-  <div class="filter" onclick="filterListings('Desert')">
-    <div><i class="fa-solid fa-mountain-sun"></i></div>
-    <p>Desert</p> 
-  </div> 
-  <div class="filter" onclick="filterListings('Historical')">
-    <div><i class="fa-brands fa-fort-awesome"></i></div>
-    <p>Historical</p> 
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small fw-bold text-muted me-1">Select a Special Fare:</span>
+            <label class="mmt-fare-chip"><input type="radio" name="fareType" value="Regular" checked> Regular</label>
+            <label class="mmt-fare-chip"><input type="radio" name="fareType" value="Student"> Student (10% off)</label>
+            <label class="mmt-fare-chip"><input type="radio" name="fareType" value="Senior Citizen"> Senior Citizen (12% off)</label>
+            <label class="mmt-fare-chip"><input type="radio" name="fareType" value="Armed Forces"> Armed Forces (12% off)</label>
+          </div>
+          <button type="submit" class="btn mmt-search-cta">Search Flights</button>
+        </div>
+      </form>
+
+      <!-- TAB 2: HOTELS -->
+      <form id="tab-hotels" class="mmt-tab-pane d-none" action="/listings#hotels-grid" method="GET">
+        <div class="row g-2 align-items-stretch">
+          <div class="col-lg-4 col-md-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label" for="hotelSearchInput">City, Property Name or Location</label>
+              <input id="hotelSearchInput" type="text" name="search" class="mmt-field-input" placeholder="e.g. Udaipur, Taj, Goa, Bali, Paris..." value="<%= activeSearch %>">
+              <small class="text-muted d-block">Real verified hotels & heritage palaces</small>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-3">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label" for="hotelCheckIn">Check-In</label>
+              <input id="hotelCheckIn" type="date" class="mmt-field-input" value="<%= todayStr %>">
+              <small class="text-muted d-block">Free Cancellation</small>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-3">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label" for="hotelCheckOut">Check-Out</label>
+              <input id="hotelCheckOut" type="date" class="mmt-field-input" value="<%= returnStr %>">
+              <small class="text-muted d-block">Breakfast Included</small>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label" for="hotelCategory">Stay Vibe</label>
+              <select id="hotelCategory" name="category" class="mmt-field-select">
+                <option value="">All Categories</option>
+                <% for (let cat of ["Beach", "Mountain", "City", "Snow", "Forest", "Desert", "Historical"]) { %>
+                  <option value="<%= cat %>" <%= activeCat === cat ? "selected" : "" %>><%= cat %></option>
+                <% } %>
+              </select>
+              <small class="text-muted d-block">Filter by terrain</small>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-6 d-flex align-items-center justify-content-center">
+            <button type="submit" class="btn mmt-search-cta w-100 px-3">Search Hotels</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- TAB 3: HOLIDAY PACKAGES -->
+      <form id="tab-holidays" class="mmt-tab-pane d-none" action="/holidays" method="GET">
+        <div class="row g-2 align-items-stretch">
+          <div class="col-lg-5 col-md-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label" for="pkgSearch">To Destination / Country</label>
+              <input id="pkgSearch" type="text" name="search" class="mmt-field-input" placeholder="e.g. Goa, Ladakh, Bali, Santorini, Dubai">
+              <small class="text-muted d-block">Includes Flight + Hotel + Sightseeing (12% Bundle Savings)</small>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label" for="pkgCat">Holiday Theme</label>
+              <select id="pkgCat" name="category" class="mmt-field-select">
+                <option value="">All Themes</option>
+                <% for (let cat of ["Beach", "Mountain", "City", "Snow", "Forest", "Desert", "Historical"]) { %>
+                  <option value="<%= cat %>"><%= cat %> Escapes</option>
+                <% } %>
+              </select>
+              <small class="text-muted d-block">Curated 3N/4D Packages</small>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-12 d-flex align-items-center justify-content-center">
+            <button type="submit" class="btn mmt-search-cta w-100 px-3">Explore Holidays</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- TAB 4: TRIP PLANNER -->
+      <form id="tab-planner" class="mmt-tab-pane d-none" action="/planner" method="GET">
+        <div class="row g-2 align-items-stretch">
+          <div class="col-lg-5 col-md-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label" for="planDest">Choose Destination to Plan</label>
+              <select id="planDest" name="destination" class="mmt-field-select">
+                <% for (let d of destinations) { %>
+                  <option value="<%= d.slug %>"><%= d.name %> (<%= d.country %>)</option>
+                <% } %>
+              </select>
+              <small class="text-muted d-block">Auto-loads real itinerary, hotels & flights</small>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label">What's Included</label>
+              <div class="fw-bold text-dark pt-1">Flight + Hotel + Day-by-Day Plan</div>
+              <small class="text-muted d-block">Live budget estimator & save to My Trips</small>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-12 d-flex align-items-center justify-content-center">
+            <button type="submit" class="btn mmt-search-cta w-100 px-3">Build Trip Plan</button>
+          </div>
+        </div>
+      </form>
+    </div>
   </div>
+</section>
 
-  <!-- Left-aligned search form with increased width -->
-  <div class="search-container left-align">
-    <form class="d-flex" role="search" action="/listings" method="GET">
-      <input class="form-control me-2 search-input" type="search" name="search" placeholder="Travel Is My Therapy" aria-label="Search" style="width: 450px;">
-      <button class="btn custom-red-button search-button" type="submit">Search</button>
-    </form>
-  </div>
-</div>
-
-<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
-  <% for(let listing of allListings) { %>
-    <a href="/listings/<%= listing._id %>" class="listing-link">
-      <div class="card col listing-card">
-        <img src="<%= listing.image.url %>"
-             class="card-img-top" 
-             alt="listing_image"
-             style="height: 20rem" />
-        <div class="card-img-overlay"></div>
-        <div class="card-body">
-          <p class="card-text">
-            <b><%= listing.title %></b> <br/>
-            <i>Category: <%= listing.category %></i> <br/>
-            &#8377; <%= listing.price %>/ night
-            <i class="tax_info"> &nbsp; &nbsp; +18% GST</i>
-          </p> 
+<div class="container my-4">
+  <!-- Super Offers Strip -->
+  <section class="etw-section-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <div>
+        <h2 class="h4 fw-bold mb-0"><i class="fa-solid fa-bolt text-warning me-2"></i>Super Offers & Travel Deals</h2>
+        <p class="text-muted small mb-0">Click any promo code to copy and apply at checkout</p>
+      </div>
+      <a href="/holidays" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold">View Holiday Bundles <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="offer-card">
+          <img src="/images/destinations/goa.jpg" alt="Goa Flight Offer" class="offer-thumb">
+          <div>
+            <span class="badge bg-primary-subtle text-primary mb-1">DOMESTIC FLIGHTS</span>
+            <h6 class="fw-bold mb-1">Up to 12% OFF on Flights</h6>
+            <p class="small text-muted mb-2">Valid on Goa, Ladakh, Udaipur & Mumbai routes.</p>
+            <button type="button" class="promo-pill" onclick="copyPromo('FLYMONSOON', this)">Code: FLYMONSOON</button>
+          </div>
         </div>
       </div>
-    </a>
-  <% } %>
+      <div class="col-md-4">
+        <div class="offer-card">
+          <img src="/images/hotels/taj-lake-palace.jpg" alt="Heritage Hotel Offer" class="offer-thumb">
+          <div>
+            <span class="badge bg-success-subtle text-success mb-1">LUXURY STAYS</span>
+            <h6 class="fw-bold mb-1">Save 15% on Heritage Palaces</h6>
+            <p class="small text-muted mb-2">Enjoy complimentary breakfast & free cancellation.</p>
+            <button type="button" class="promo-pill" onclick="copyPromo('STAYLUXE', this)">Code: STAYLUXE</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="offer-card">
+          <img src="/images/destinations/santorini.jpg" alt="International Holiday Offer" class="offer-thumb">
+          <div>
+            <span class="badge bg-warning-subtle text-dark mb-1">INTERNATIONAL & PACKAGES</span>
+            <h6 class="fw-bold mb-1">Up to 20% OFF Holiday Combos</h6>
+            <p class="small text-muted mb-2">Dubai, Bali, Singapore, Paris, Santorini & Zermatt.</p>
+            <button type="button" class="promo-pill" onclick="copyPromo('EXPLORE20', this)">Code: EXPLORE20</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Explore Real Destinations -->
+  <section class="etw-section-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <div>
+        <h2 class="h4 fw-bold mb-0">Explore Real Destinations</h2>
+        <p class="text-muted small mb-0">Authentic places with real photography, airport codes, maps & curated day-by-day guides</p>
+      </div>
+      <a href="/destinations" class="btn btn-outline-dark btn-sm rounded-pill fw-semibold">
+        All <%= destinations.length %> Destinations <i class="fa-solid fa-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-3">
+      <% for (let dest of destinations.slice(0, 8)) { %>
+        <div class="col-lg-3 col-md-4 col-sm-6">
+          <a href="/destinations/<%= dest.slug %>" class="dest-card">
+            <img src="<%= dest.imageUrl %>" alt="<%= dest.name %> real photo" loading="lazy">
+            <div class="dest-card-overlay">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="dest-badge"><%= dest.airportCode %> · <%= dest.category %></span>
+                <span class="dest-badge"><%= dest.bestTimeToVisit %></span>
+              </div>
+              <div>
+                <h5 class="fw-bold mb-0"><%= dest.name %></h5>
+                <small class="text-white-50 d-block mb-1"><%= dest.country %></small>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="small fw-semibold">Flights from ₹<%= dest.avgFlightPrice.toLocaleString("en-IN") %></span>
+                  <span class="small text-info fw-bold">Guide &rarr;</span>
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- Hotels & Stays Filter & Grid -->
+  <section id="hotels-grid" class="etw-section-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <div>
+        <h2 class="h4 fw-bold mb-0">Iconic Real Hotels & Stays</h2>
+        <p class="text-muted small mb-0">
+          Showing <strong><%= allListings.length %></strong> verified stays
+          <% if (activeCat) { %> in <strong><%= activeCat %></strong> <% } %>
+          <% if (activeSearch) { %> matching "<strong><%= activeSearch %></strong>" <% } %>
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <!-- Sort dropdown -->
+        <form action="/listings#hotels-grid" method="GET" class="d-flex align-items-center gap-2">
+          <% if (activeSearch) { %><input type="hidden" name="search" value="<%= activeSearch %>"><% } %>
+          <% if (activeCat) { %><input type="hidden" name="category" value="<%= activeCat %>"><% } %>
+          <select name="sort" class="form-select form-select-sm rounded-pill" onchange="this.form.submit()">
+            <option value="rating" <%= activeSort === "rating" ? "selected" : "" %>>Top Rated</option>
+            <option value="price_asc" <%= activeSort === "price_asc" ? "selected" : "" %>>Price: Low to High</option>
+            <option value="price_desc" <%= activeSort === "price_desc" ? "selected" : "" %>>Price: High to Low</option>
+          </select>
+        </form>
+
+        <!-- Working GST Tax Toggle -->
+        <div class="form-check form-switch border rounded-pill px-3 py-2 bg-light mb-0">
+          <input class="form-check-input ms-0 me-2" type="checkbox" role="switch" id="flexSwitchCheckDefault" style="cursor:pointer;">
+          <label class="form-check-label small fw-semibold" for="flexSwitchCheckDefault" style="cursor:pointer;">Show Total with +18% GST</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="category-strip mb-4">
+      <a href="/listings<%= activeSearch ? '?search=' + encodeURIComponent(activeSearch) : '' %>#hotels-grid" class="category-pill <%= !activeCat ? 'active' : '' %>">
+        <i class="fa-solid fa-border-all"></i> All Stays
+      </a>
+      <a href="/listings?category=Beach#hotels-grid" class="category-pill <%= activeCat === 'Beach' ? 'active' : '' %>">
+        <i class="fa-solid fa-umbrella-beach"></i> Beach
+      </a>
+      <a href="/listings?category=Mountain#hotels-grid" class="category-pill <%= activeCat === 'Mountain' ? 'active' : '' %>">
+        <i class="fa-solid fa-mountain"></i> Mountain
+      </a>
+      <a href="/listings?category=City#hotels-grid" class="category-pill <%= activeCat === 'City' ? 'active' : '' %>">
+        <i class="fa-solid fa-city"></i> City
+      </a>
+      <a href="/listings?category=Snow#hotels-grid" class="category-pill <%= activeCat === 'Snow' ? 'active' : '' %>">
+        <i class="fa-solid fa-snowman"></i> Snow
+      </a>
+      <a href="/listings?category=Forest#hotels-grid" class="category-pill <%= activeCat === 'Forest' ? 'active' : '' %>">
+        <i class="fa-solid fa-tree"></i> Forest & Backwaters
+      </a>
+      <a href="/listings?category=Desert#hotels-grid" class="category-pill <%= activeCat === 'Desert' ? 'active' : '' %>">
+        <i class="fa-solid fa-sun"></i> Desert
+      </a>
+      <a href="/listings?category=Historical#hotels-grid" class="category-pill <%= activeCat === 'Historical' ? 'active' : '' %>">
+        <i class="fa-brands fa-fort-awesome"></i> Heritage Palaces
+      </a>
+      <% if (activeCat || activeSearch) { %>
+        <a href="/listings#hotels-grid" class="btn btn-sm btn-outline-danger rounded-pill ms-auto">Reset Filters</a>
+      <% } %>
+    </div>
+
+    <% if (allListings.length === 0) { %>
+      <div class="text-center py-5">
+        <i class="fa-solid fa-magnifying-glass fa-2x text-muted mb-3"></i>
+        <h5>No properties matched your search</h5>
+        <p class="text-muted">Try clearing filters or exploring all real destinations.</p>
+        <a href="/listings" class="btn etw-btn-primary">Show All Hotels</a>
+      </div>
+    <% } else { %>
+      <div class="row g-4">
+        <% for (let listing of allListings) { %>
+          <div class="col-lg-4 col-md-6">
+            <div class="hotel-card">
+              <a href="/listings/<%= listing._id %>" class="hotel-img-wrap d-block text-decoration-none">
+                <img src="<%= listing.image.url %>" alt="<%= listing.title %>" loading="lazy">
+                <span class="position-absolute top-0 start-0 m-3 badge bg-dark bg-opacity-75 rounded-pill px-3 py-2">
+                  <%= listing.propertyType || listing.category %>
+                </span>
+                <span class="position-absolute top-0 end-0 m-3 rating-pill">
+                  <i class="fa-solid fa-star"></i> <%= (listing.rating || 4.7).toFixed(1) %>
+                </span>
+              </a>
+              <div class="p-3 d-flex flex-column flex-grow-1">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                  <a href="/listings/<%= listing._id %>" class="text-decoration-none text-dark">
+                    <h5 class="fw-bold fs-6 mb-0"><%= listing.title %></h5>
+                  </a>
+                </div>
+                <p class="small text-muted mb-2">
+                  <i class="fa-solid fa-location-dot text-primary me-1"></i>
+                  <%= listing.location %>, <%= listing.country %>
+                </p>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                  <% for (let am of (listing.amenities || []).slice(0, 3)) { %>
+                    <span class="amenity-chip"><%= am %></span>
+                  <% } %>
+                </div>
+                <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-end">
+                  <div>
+                    <div class="fs-5 fw-extrabold text-dark">
+                      &#8377;<%= (listing.price || 0).toLocaleString("en-IN") %>
+                      <span class="fs-6 fw-normal text-muted">/ night</span>
+                    </div>
+                    <div class="tax_info">
+                      +18% GST (&#8377;<%= Math.round((listing.price || 0) * 1.18).toLocaleString("en-IN") %> total)
+                    </div>
+                    <small class="text-success fw-semibold d-block">
+                      <i class="fa-solid fa-check me-1"></i>Free Cancellation
+                    </small>
+                  </div>
+                  <a href="/listings/<%= listing._id %>" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">
+                    View & Book
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+  </section>
+
+  <!-- Popular Non-Stop Flight Routes Strip -->
+  <section class="etw-section-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <div>
+        <h2 class="h5 fw-bold mb-0"><i class="fa-solid fa-plane text-primary me-2"></i>Popular Non-Stop Flight Deals</h2>
+        <p class="text-muted small mb-0">Live fares across India & International hubs</p>
+      </div>
+      <a href="/flights" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold">All Flights &rarr;</a>
+    </div>
+    <div class="row g-2">
+      <% for (let fl of popularFlights.slice(0, 4)) { %>
+        <div class="col-lg-3 col-md-6">
+          <a href="/flights?from=<%= fl.fromCode %>&to=<%= fl.toCode %>" class="text-decoration-none text-dark d-block p-3 border rounded-3 bg-light h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-bold"><%= fl.fromCode %> &rarr; <%= fl.toCode %></span>
+              <span class="badge bg-primary-subtle text-primary"><%= fl.airline %></span>
+            </div>
+            <div class="small text-muted mb-2"><%= fl.fromCity %> to <%= fl.toCity %> · <%= fl.duration %></div>
+            <div class="fw-bold text-primary">From &#8377;<%= fl.priceEconomy.toLocaleString("en-IN") %></div>
+          </a>
+        </div>
+      <% } %>
+    </div>
+  </section>
 </div>
 
 <script>
-  function filterListings(category) {
-    window.location.href = `/listings?category=${encodeURIComponent(category)}`;
+  // Hero service tab switching
+  const tabButtons = document.querySelectorAll('.mmt-service-tab[data-tab]');
+  const tabPanes = document.querySelectorAll('.mmt-tab-pane');
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const targetId = 'tab-' + btn.dataset.tab;
+      tabPanes.forEach(p => {
+        if (p.id === targetId) p.classList.remove('d-none');
+        else p.classList.add('d-none');
+      });
+    });
+  });
+
+  // Swap airports in Flights tab
+  const swapBtn = document.getElementById('swapAirportsBtn');
+  if (swapBtn) {
+    swapBtn.addEventListener('click', () => {
+      const fromEl = document.getElementById('heroFrom');
+      const toEl = document.getElementById('heroTo');
+      const prevFrom = fromEl.value;
+      const prevTo = toEl.value;
+      if ([...fromEl.options].some(o => o.value === prevTo) && [...toEl.options].some(o => o.value === prevFrom)) {
+        fromEl.value = prevTo;
+        toEl.value = prevFrom;
+      }
+    });
   }
 
-  let taxSwitch = document.getElementById("flexSwitchCheckDefault");
-  taxSwitch.addEventListener("click", () => {
-    let taxInfo = document.getElementsByClassName("tax_info");
-    for (let info of taxInfo) {
-      info.style.display = info.style.display !== "inline" ? "inline" : "none";
+  // Copy promo code
+  function copyPromo(code, btn) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(code).catch(() => {});
     }
-  });
+    const oldText = btn.textContent;
+    btn.textContent = 'Copied: ' + code + '!';
+    setTimeout(() => { btn.textContent = oldText; }, 1800);
+  }
+
+  // Tax toggle switch
+  const taxSwitch = document.getElementById("flexSwitchCheckDefault");
+  if (taxSwitch) {
+    taxSwitch.addEventListener("change", () => {
+      const taxInfo = document.getElementsByClassName("tax_info");
+      for (let info of taxInfo) {
+        info.style.display = taxSwitch.checked ? "block" : "none";
+      }
+    });
+  }
 </script>

@@ -1,10 +1,10 @@
 if (process.env.NODE_ENV !== "production") {  
   require('dotenv').config();
 }
-console.log(process.env.SECRET);
 
 const express = require("express");
 const app = express();
+app.set("trust proxy", 1);
 const mongoose = require("mongoose");
 const path = require("path");
 const methodOverride = require("method-override");
@@ -16,16 +16,20 @@ const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
 const User = require("./models/user.js");
+const { seedIfEmpty } = require("./init/seed_travel_platform.js");
 const reviewsRouter = require("./routes/review.js");
 const listingsRouter = require("./routes/listing.js");
 const userRouter = require("./routes/user.js");
+const travelRouter = require("./routes/travel.js");
 
 const MONGO_URL = process.env.ATLASDB_URL || "mongodb://127.0.0.1:27017/wanderlust";
+const sessionSecret = process.env.SECRET || "exploreworld_dev_secret";
 
 // Connect to MongoDB
 main()
-  .then(() => {
+  .then(async () => {
       console.log("Connected to MongoDB");
+      await seedIfEmpty().catch((err) => console.error("Auto-seed warning:", err));
   })
   .catch((err) => {
       console.log("MongoDB connection error:", err);
@@ -46,7 +50,7 @@ app.use(express.static(path.join(__dirname, "public")));
 const store = MongoStore.create({
   mongoUrl: MONGO_URL,
   crypto: {
-      secret: process.env.SECRET,
+      secret: sessionSecret,
   },
   touchAfter: 24 * 3600,
 });
@@ -57,7 +61,7 @@ store.on("error", (err) => {
 
 const sessionOptions = {
   store,
-  secret: 'your_secret_key', // Replace with your actual secret
+  secret: sessionSecret,
   resave: false,
   saveUninitialized: true,
   cookie: {
@@ -83,14 +87,10 @@ app.use((req, res, next) => {
   next();
 });
 
-// Redirect root URL to /listings
-app.get('/', (req, res) => {
-  res.redirect('/listings');
-});
-
 const dashboardRouter = require("./routes/dashboard.js");
 
-// Define routes
+// Define routes (root "/" is handled by travelRouter landing page)
+app.use("/", travelRouter);
 app.use("/listings", listingsRouter);
 app.use("/listings/:id/reviews", reviewsRouter);
 app.use("/", userRouter);

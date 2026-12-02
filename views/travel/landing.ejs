@@ -1,0 +1,383 @@
+<% layout("/layouts/boilerplate") %>
+<%
+  const todayStr = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  const returnStr = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+%>
+
+<!-- Landing Hero Banner -->
+<section class="mmt-hero pb-5">
+  <div class="container">
+    <div class="row align-items-center g-4 py-3">
+      <div class="col-lg-6">
+        <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 text-info rounded-pill px-3 py-2 mb-3">
+          <i class="fa-solid fa-compass me-1"></i> ALL-IN-ONE TRAVEL PLANNER PLATFORM
+        </span>
+        <h1 class="display-5 fw-bold lh-sm mb-3">
+          Explore the World.<br>
+          <span style="color: #53b2fe;">Plan Flights, Real Stays &amp; Custom Trips</span> in One Place.
+        </h1>
+        <p class="lead text-white-75 mb-4" style="font-size: 1.05rem;">
+          ExploreWorld brings together real destination guides, iconic heritage palaces &amp; beach resorts, live flight comparisons, bundled holiday deals, and an interactive day-by-day trip planner—built for effortless journeys across India and worldwide.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <a href="/planner" class="btn etw-btn-primary px-4 py-2">
+            <i class="fa-solid fa-route me-2"></i>Start Planning a Trip
+          </a>
+          <a href="/listings" class="btn btn-light rounded-pill fw-bold px-4 py-2">
+            <i class="fa-solid fa-hotel me-2 text-primary"></i>Browse Real Hotels
+          </a>
+          <a href="/flights" class="btn btn-outline-light rounded-pill fw-semibold px-4 py-2">
+            <i class="fa-solid fa-plane-departure me-2"></i>Search Flights
+          </a>
+        </div>
+
+        <!-- Live Platform Metrics -->
+        <div class="row g-3 pt-2 border-top border-white border-opacity-10">
+          <div class="col-4">
+            <div class="fs-3 fw-bold text-white"><%= stats.totalDestinations %>+</div>
+            <small class="text-white-50">Real Destinations</small>
+          </div>
+          <div class="col-4">
+            <div class="fs-3 fw-bold text-info"><%= stats.totalHotels %>+</div>
+            <small class="text-white-50">Iconic Real Hotels</small>
+          </div>
+          <div class="col-4">
+            <div class="fs-3 fw-bold text-warning"><%= stats.totalFlights %>+</div>
+            <small class="text-white-50">Direct &amp; Intl Flights</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Real Photo Collage on Right -->
+      <div class="col-lg-6">
+        <div class="row g-3">
+          <div class="col-7">
+            <a href="/destinations/udaipur" class="dest-card" style="height: 290px;">
+              <img src="/images/hotels/taj-lake-palace.jpg" alt="Taj Lake Palace Udaipur">
+              <div class="dest-card-overlay">
+                <span class="dest-badge">Heritage Palace · UDR</span>
+                <div>
+                  <h5 class="fw-bold mb-0">Taj Lake Palace</h5>
+                  <small class="text-white-75">Udaipur, Rajasthan</small>
+                </div>
+              </div>
+            </a>
+          </div>
+          <div class="col-5 d-flex flex-column gap-3">
+            <a href="/destinations/santorini" class="dest-card" style="height: 137px;">
+              <img src="/images/destinations/santorini.jpg" alt="Santorini Greece">
+              <div class="dest-card-overlay p-2">
+                <span class="dest-badge">JTR</span>
+                <div class="fw-bold small">Santorini, Greece</div>
+              </div>
+            </a>
+            <a href="/destinations/ladakh" class="dest-card" style="height: 137px;">
+              <img src="/images/destinations/ladakh.jpg" alt="Pangong Lake Ladakh">
+              <div class="dest-card-overlay p-2">
+                <span class="dest-badge">IXL</span>
+                <div class="fw-bold small">Leh-Ladakh, India</div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Search Strip -->
+    <div class="mt-4">
+      <div class="text-center">
+        <div class="mmt-service-tabs" role="tablist">
+          <button type="button" class="mmt-service-tab active" data-tab="flights">
+            <i class="fa-solid fa-plane-departure"></i>
+            <span>Flights</span>
+          </button>
+          <button type="button" class="mmt-service-tab" data-tab="hotels">
+            <i class="fa-solid fa-hotel"></i>
+            <span>Hotels</span>
+          </button>
+          <button type="button" class="mmt-service-tab" data-tab="holidays">
+            <i class="fa-solid fa-umbrella-beach"></i>
+            <span>Holidays</span>
+          </button>
+          <button type="button" class="mmt-service-tab" data-tab="planner">
+            <i class="fa-solid fa-route"></i>
+            <span>Trip Planner</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mmt-search-widget">
+        <form id="tab-flights" class="mmt-tab-pane row g-2 align-items-center" action="/flights" method="GET">
+          <div class="col-lg-3 col-md-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label">From Airport</label>
+              <select name="from" class="mmt-field-select">
+                <option value="DEL" selected>New Delhi (DEL)</option>
+                <option value="BOM">Mumbai (BOM)</option>
+                <option value="BLR">Bengaluru (BLR)</option>
+                <option value="GOI">Goa (GOI)</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label">To Airport</label>
+              <select name="to" class="mmt-field-select">
+                <option value="GOI" selected>Goa (GOI)</option>
+                <option value="UDR">Udaipur (UDR)</option>
+                <option value="IXL">Leh-Ladakh (IXL)</option>
+                <option value="DXB">Dubai (DXB)</option>
+                <option value="SIN">Singapore (SIN)</option>
+                <option value="DPS">Bali (DPS)</option>
+                <option value="CDG">Paris (CDG)</option>
+                <option value="JTR">Santorini (JTR)</option>
+                <option value="ZRH">Zermatt (ZRH)</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-4">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label">Departure</label>
+              <input type="date" name="departDate" class="mmt-field-input" value="<%= todayStr %>">
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-4">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label">Travellers</label>
+              <select name="passengers" class="mmt-field-select">
+                <option value="1">1 Adult</option>
+                <option value="2" selected>2 Adults</option>
+                <option value="3">3 Adults</option>
+                <option value="4">4 Adults</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-4">
+            <button type="submit" class="btn mmt-search-cta w-100 px-3">Search</button>
+          </div>
+        </form>
+
+        <form id="tab-hotels" class="mmt-tab-pane row g-2 align-items-center d-none" action="/listings#hotels-grid" method="GET">
+          <div class="col-lg-5 col-md-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label">City, Hotel or Landmark</label>
+              <input type="text" name="search" class="mmt-field-input" placeholder="e.g. Udaipur, Taj, Goa, Bali, Paris">
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label">Category</label>
+              <select name="category" class="mmt-field-select">
+                <option value="">All Stays</option>
+                <option value="Beach">Beach</option>
+                <option value="Mountain">Mountain</option>
+                <option value="City">City</option>
+                <option value="Snow">Snow</option>
+                <option value="Forest">Forest</option>
+                <option value="Desert">Desert</option>
+                <option value="Historical">Heritage Palaces</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label">Check-In</label>
+              <input type="date" class="mmt-field-input" value="<%= returnStr %>">
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-6">
+            <button type="submit" class="btn mmt-search-cta w-100 px-3">Find Stays</button>
+          </div>
+        </form>
+
+        <form id="tab-holidays" class="mmt-tab-pane row g-2 align-items-center d-none" action="/holidays" method="GET">
+          <div class="col-lg-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label">Search Holiday Destination</label>
+              <input type="text" name="search" class="mmt-field-input" placeholder="Goa, Ladakh, Bali, Dubai, Paris...">
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label">Theme</label>
+              <select name="category" class="mmt-field-select">
+                <option value="">All Themes</option>
+                <option value="Beach">Beach</option>
+                <option value="Mountain">Mountain</option>
+                <option value="Snow">Snow</option>
+                <option value="Historical">Heritage</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-lg-2">
+            <button type="submit" class="btn mmt-search-cta w-100 px-3">Explore</button>
+          </div>
+        </form>
+
+        <form id="tab-planner" class="mmt-tab-pane row g-2 align-items-center d-none" action="/planner" method="GET">
+          <div class="col-lg-6">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label">Destination to Plan</label>
+              <select name="destination" class="mmt-field-select">
+                <% for (let d of allDestinations) { %>
+                  <option value="<%= d.slug %>"><%= d.name %> (<%= d.country %>)</option>
+                <% } %>
+              </select>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="mmt-field-box">
+              <label class="mmt-field-label">Included Tools</label>
+              <div class="fw-bold text-dark pt-1">Flights + Hotels + Day-by-Day Budget</div>
+            </div>
+          </div>
+          <div class="col-lg-2">
+            <button type="submit" class="btn mmt-search-cta w-100 px-3">Build Plan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container my-5">
+  <!-- About This Website / Core Capabilities -->
+  <section class="mb-5">
+    <div class="text-center mb-4">
+      <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">ABOUT EXPLOREWORLD</span>
+      <h2 class="fw-bold">Why Plan Your Journey With ExploreWorld?</h2>
+      <p class="text-muted mx-auto" style="max-width: 680px;">
+        Designed like modern travel super-apps, ExploreWorld gives travellers everything from flight discovery and verified hotel stays to custom itinerary planning in one seamless experience.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-3 col-md-6">
+        <div class="etw-section-card h-100">
+          <div class="airline-badge mb-3"><i class="fa-solid fa-camera-retro"></i></div>
+          <h5 class="fw-bold">Real Locations &amp; Photos</h5>
+          <p class="small text-muted mb-3">Every destination and hotel features verified real-world photography, accurate coordinates on interactive Mapbox maps, and nearest airport codes.</p>
+          <a href="/destinations" class="small fw-bold text-decoration-none">Browse Destinations &rarr;</a>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="etw-section-card h-100">
+          <div class="airline-badge mb-3"><i class="fa-solid fa-plane"></i></div>
+          <h5 class="fw-bold">Smart Flight Search</h5>
+          <p class="small text-muted mb-3">Filter non-stop &amp; connecting flights by airline, duration, cabin class, and special fares (Student, Senior, Armed Forces) with instant PNRs.</p>
+          <a href="/flights" class="small fw-bold text-decoration-none">Compare Flights &rarr;</a>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="etw-section-card h-100">
+          <div class="airline-badge mb-3"><i class="fa-solid fa-hotel"></i></div>
+          <h5 class="fw-bold">Iconic Hotels &amp; Stays</h5>
+          <p class="small text-muted mb-3">Book heritage palaces, beachfront resorts, and mountain retreats with transparent GST calculation, promo codes, and verified guest reviews.</p>
+          <a href="/listings" class="small fw-bold text-decoration-none">Explore Hotels &rarr;</a>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="etw-section-card h-100">
+          <div class="airline-badge mb-3"><i class="fa-solid fa-route"></i></div>
+          <h5 class="fw-bold">Custom Trip Planner</h5>
+          <p class="small text-muted mb-3">Combine a flight, a hotel, and day-by-day sightseeing activities with a live budget breakdown—and save your itinerary to My Trips.</p>
+          <a href="/planner" class="small fw-bold text-decoration-none">Open Planner &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Real Destinations -->
+  <section class="etw-section-card mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <div>
+        <h3 class="fw-bold mb-0">Featured Real Destinations</h3>
+        <p class="text-muted small mb-0">Click any destination for its complete travel guide, nearby stays, flights &amp; sample itinerary</p>
+      </div>
+      <a href="/destinations" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold">View All <%= stats.totalDestinations %> Destinations &rarr;</a>
+    </div>
+    <div class="row g-3">
+      <% for (let dest of destinations) { %>
+        <div class="col-lg-4 col-md-6">
+          <a href="/destinations/<%= dest.slug %>" class="dest-card" style="height: 230px;">
+            <img src="<%= dest.imageUrl %>" alt="<%= dest.name %>" loading="lazy">
+            <div class="dest-card-overlay">
+              <div class="d-flex justify-content-between">
+                <span class="dest-badge"><%= dest.airportCode %> · <%= dest.category %></span>
+                <span class="dest-badge"><%= dest.bestTimeToVisit %></span>
+              </div>
+              <div>
+                <h5 class="fw-bold mb-0"><%= dest.name %>, <%= dest.country %></h5>
+                <small class="text-white-75"><%= dest.tagline %></small>
+              </div>
+            </div>
+          </a>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- Featured Iconic Hotels -->
+  <section class="etw-section-card mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <div>
+        <h3 class="fw-bold mb-0">Top-Rated Iconic Hotels</h3>
+        <p class="text-muted small mb-0">Real luxury palaces, resorts, and city landmarks ready to book</p>
+      </div>
+      <a href="/listings" class="btn btn-outline-dark btn-sm rounded-pill fw-semibold">Explore All <%= stats.totalHotels %> Stays &rarr;</a>
+    </div>
+    <div class="row g-3">
+      <% for (let h of featuredHotels) { %>
+        <div class="col-lg-4 col-md-6">
+          <a href="/listings/<%= h._id %>" class="hotel-card text-decoration-none text-dark">
+            <div class="hotel-img-wrap" style="height: 195px;">
+              <img src="<%= h.image.url %>" alt="<%= h.title %>" loading="lazy">
+              <span class="position-absolute top-0 end-0 m-2 rating-pill"><i class="fa-solid fa-star"></i> <%= (h.rating || 4.8).toFixed(1) %></span>
+            </div>
+            <div class="p-3">
+              <h6 class="fw-bold mb-1"><%= h.title %></h6>
+              <small class="text-muted d-block mb-2"><i class="fa-solid fa-location-dot text-primary me-1"></i><%= h.location %>, <%= h.country %></small>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold text-primary">&#8377;<%= (h.price || 0).toLocaleString("en-IN") %> <small class="text-muted fw-normal">/ night</small></span>
+                <span class="small fw-semibold text-dark">View &amp; Book &rarr;</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- Call to Action Banner -->
+  <section class="p-4 p-md-5 rounded-4 text-white d-flex flex-wrap justify-content-between align-items-center gap-3" style="background: linear-gradient(120deg, #051322, #123c73);">
+    <div>
+      <h3 class="fw-bold mb-1">Ready to Build Your Next Trip?</h3>
+      <p class="mb-0 text-white-75">Use promo codes <strong>FLYMONSOON</strong>, <strong>STAYLUXE</strong>, or <strong>EXPLORE20</strong> on flights, stays, and holiday packages.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="/planner" class="btn etw-btn-primary px-4">Open Trip Planner</a>
+      <% if (typeof currUser === "undefined" || !currUser) { %>
+        <a href="/signup" class="btn btn-light rounded-pill fw-bold px-4">Create Free Account</a>
+      <% } else { %>
+        <a href="/dashboard" class="btn btn-light rounded-pill fw-bold px-4">Go to My Trips</a>
+      <% } %>
+    </div>
+  </section>
+</div>
+
+<script>
+  const tabButtons = document.querySelectorAll('.mmt-service-tab[data-tab]');
+  const tabPanes = document.querySelectorAll('.mmt-tab-pane');
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const targetId = 'tab-' + btn.dataset.tab;
+      tabPanes.forEach(p => {
+        if (p.id === targetId) p.classList.remove('d-none');
+        else p.classList.add('d-none');
+      });
+    });
+  });
+</script>

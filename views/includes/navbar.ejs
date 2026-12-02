@@ -1,63 +1,74 @@
-<style>
-  .nav-item a {
-      background-color: #ffffff; /* Set background color to white */
-      color: #000; /* Change text color to black for contrast */
-      border-radius: 5px;
-      padding: 0.5rem 1rem;
-      text-decoration: none; /* Remove underline */
-  }
+<nav class="navbar navbar-expand-lg etw-navbar sticky-top">
+  <div class="container">
+    <a class="etw-brand" href="/">
+      <span class="etw-brand-badge"><i class="fa-solid fa-earth-asia me-1"></i>ETW</span>
+      <span>Explore<span style="color: #008cff;">World</span></span>
+    </a>
 
-  .nav-item a:hover {
-      background-color: #f0f0f0; /* Optional: add a hover effect */
-  }
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
 
-  .navbar-brand {
-      margin: 0 auto; /* Center the brand */
-      text-align: center; /* Center text alignment */
-      font-size: 1.5rem; /* Increase font size if desired */
-      font-weight: bold; /* Make the brand name bold */
-  }
-</style>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item">
+          <a class="nav-link etw-nav-pill" href="/flights">
+            <i class="fa-solid fa-plane-departure text-primary"></i> Flights
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link etw-nav-pill" href="/listings">
+            <i class="fa-solid fa-hotel text-primary"></i> Hotels & Stays
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link etw-nav-pill" href="/destinations">
+            <i class="fa-solid fa-map-location-dot text-primary"></i> Destinations
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link etw-nav-pill" href="/holidays">
+            <i class="fa-solid fa-suitcase-rolling text-primary"></i> Holidays
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link etw-nav-pill" href="/planner">
+            <i class="fa-solid fa-route text-primary"></i> Trip Planner
+          </a>
+        </li>
+      </ul>
 
-<nav class="navbar navbar-expand-md bg-color-light border-bottom sticky-top bg">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="/listings">
-            <i class="fa-solid fa-compass"></i> Wanderlust
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <a class="nav-link" href="/listings">Explore</a>
-                </li>
+      <ul class="navbar-nav align-items-lg-center gap-2">
+        <li class="nav-item">
+          <a class="nav-link etw-nav-pill" href="/listings/new">
+            <i class="fa-solid fa-plus-circle"></i> List Property
+          </a>
+        </li>
+        <% if (typeof currUser !== "undefined" && currUser) { %>
+          <li class="nav-item">
+            <a class="nav-link etw-nav-pill" href="/dashboard">
+              <i class="fa-solid fa-ticket text-success"></i> My Trips
+            </a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="btn etw-btn-primary btn-sm dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+              <i class="fa-solid fa-user-circle me-1"></i> <%= currUser.username %>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+              <li><a class="dropdown-item" href="/dashboard"><i class="fa-solid fa-suitcase me-2"></i>My Trips & Dashboard</a></li>
+              <li><a class="dropdown-item" href="/planner"><i class="fa-solid fa-calendar-check me-2"></i>Saved Itineraries</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="/logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Log out</a></li>
             </ul>
-            <% if(currUser !== 'undefined') { %>
-            <ul class="navbar-nav ms-auto">
-                <% if(!currUser) { %>
-                <li class="nav-item">
-                    <a class="nav-link" href="/listings/new">Airbnb your home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/signup">&nbsp;&nbsp;&nbsp;&nbsp;SignUp</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/login">&nbsp;Log in</a>
-                </li>
-                <% } else { %>
-                <li class="nav-item">
-                    <a class="nav-link" href="/listings/new">Airbnb your home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/dashboard">Dashboard</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/logout">Log out</a>
-                </li>
-                <% } %>
-            </ul>
-            <% } %>
-        </div>
+          </li>
+        <% } else { %>
+          <li class="nav-item">
+            <a class="btn etw-btn-primary btn-sm" href="/login">
+              <i class="fa-solid fa-user me-1"></i> Login or Create Account
+            </a>
+          </li>
+        <% } %>
+      </ul>
     </div>
+  </div>
 </nav>

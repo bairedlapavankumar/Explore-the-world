@@ -3,6 +3,8 @@ const router = express.Router();
 const { isLoggedIn } = require("../middleware.js");
 const Listing = require("../models/listing");
 const User = require("../models/user");
+const Booking = require("../models/booking");
+const TripPlan = require("../models/tripPlan");
 
 // Base dashboard route to redirect based on role
 router.get("/", isLoggedIn, (req, res) => {
@@ -16,13 +18,16 @@ router.get("/", isLoggedIn, (req, res) => {
 });
 
 // User Dashboard
-router.get("/user", isLoggedIn, (req, res) => {
+router.get("/user", isLoggedIn, async (req, res) => {
     if (req.user.role !== 'user' && req.user.role !== 'admin') {
         req.flash("error", "You do not have permission to view the user dashboard.");
         return res.redirect("/dashboard");
     }
-    // Placeholder for travel details. Can be expanded later.
-    res.render("users/user_dashboard.ejs");
+    const [bookings, tripPlans] = await Promise.all([
+        Booking.find({ user: req.user._id }).populate("listing flight").sort({ createdAt: -1 }),
+        TripPlan.find({ user: req.user._id }).populate("selectedHotel selectedFlight").sort({ createdAt: -1 })
+    ]);
+    res.render("users/user_dashboard.ejs", { bookings, tripPlans });
 });
 
 // Owner Dashboard

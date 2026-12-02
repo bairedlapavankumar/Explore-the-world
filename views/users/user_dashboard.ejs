@@ -1,19 +1,101 @@
-<%layout("/layouts/boilerplate")%>
-<div class="container mt-4">
-    <h2>User Dashboard</h2>
-    <p>Welcome, <%= currUser.username %>! Here are your travel details.</p>
-    
-    <div class="row mt-4">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    Upcoming Travels
-                </div>
-                <div class="card-body">
-                    <p class="card-text text-muted">You have no upcoming travels booked. Start exploring!</p>
-                    <a href="/listings" class="btn btn-outline-primary">Explore Destinations</a>
-                </div>
-            </div>
-        </div>
+<% layout("/layouts/boilerplate") %>
+
+<section class="mmt-hero py-4">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1 class="fw-bold fs-2 mb-1">My Trips & Travel Dashboard</h1>
+      <p class="mmt-hero-subtitle mb-0">Welcome back, <strong><%= currUser.username %></strong>! Manage your flight PNRs, hotel stays, and custom itineraries.</p>
     </div>
+    <div class="d-flex gap-2">
+      <a href="/flights" class="btn btn-light btn-sm rounded-pill fw-semibold px-3"><i class="fa-solid fa-plane me-1"></i> Book Flight</a>
+      <a href="/planner" class="btn etw-btn-primary btn-sm"><i class="fa-solid fa-route me-1"></i> New Trip Plan</a>
+    </div>
+  </div>
+</section>
+
+<div class="container my-4">
+  <div class="row g-4">
+    <!-- Bookings Column -->
+    <div class="col-lg-8">
+      <div class="etw-section-card">
+        <h4 class="fw-bold mb-3"><i class="fa-solid fa-ticket text-primary me-2"></i>Your Bookings (<%= typeof bookings !== 'undefined' ? bookings.length : 0 %>)</h4>
+        <% if (typeof bookings === 'undefined' || bookings.length === 0) { %>
+          <div class="text-center py-4">
+            <i class="fa-solid fa-suitcase-rolling fa-2x text-muted mb-2"></i>
+            <p class="text-muted mb-3">You haven't booked any flights, hotels, or packages yet.</p>
+            <div class="d-flex justify-content-center gap-2">
+              <a href="/flights" class="btn btn-outline-primary btn-sm rounded-pill">Search Flights</a>
+              <a href="/listings" class="btn btn-primary btn-sm rounded-pill">Explore Hotels</a>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="d-grid gap-3">
+            <% for (let b of bookings) { %>
+              <div class="p-3 border rounded-4 bg-light">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                  <div>
+                    <span class="badge <%= b.bookingType === 'flight' ? 'bg-primary' : (b.bookingType === 'hotel' ? 'bg-success' : 'bg-warning text-dark') %> rounded-pill text-uppercase me-2">
+                      <%= b.bookingType %>
+                    </span>
+                    <span class="badge bg-dark rounded-pill">Ref: <%= b.bookingRef %></span>
+                    <span class="badge <%= b.status === 'Confirmed' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' %> rounded-pill ms-1">
+                      <%= b.status %>
+                    </span>
+                  </div>
+                  <div class="fs-5 fw-bold text-dark">&#8377;<%= (b.totalPrice || 0).toLocaleString("en-IN") %></div>
+                </div>
+                <h5 class="fw-bold mb-1"><%= b.title %></h5>
+                <p class="small text-muted mb-2"><%= b.subtitle %></p>
+                <div class="d-flex flex-wrap justify-content-between align-items-center small text-secondary pt-2 border-top">
+                  <div>
+                    <% if (b.checkIn) { %><span class="me-3"><i class="fa-regular fa-calendar me-1"></i><%= b.checkIn %><% if (b.checkOut) { %> → <%= b.checkOut %><% } %></span><% } %>
+                    <span><i class="fa-solid fa-users me-1"></i><%= b.guests %> Guest(s)</span>
+                    <% if (b.promoCode) { %>
+                      <span class="badge bg-success-subtle text-success ms-2">Promo: <%= b.promoCode %> (-&#8377;<%= b.discountAmount %>)</span>
+                    <% } %>
+                  </div>
+                  <% if (b.status === 'Confirmed') { %>
+                    <form action="/bookings/<%= b._id %>/cancel" method="POST" class="mt-2 mt-sm-0">
+                      <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill">Cancel Booking</button>
+                    </form>
+                  <% } %>
+                </div>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Saved Trip Plans Column -->
+    <div class="col-lg-4">
+      <div class="etw-section-card">
+        <h5 class="fw-bold mb-3"><i class="fa-solid fa-route text-primary me-2"></i>Saved Trip Plans</h5>
+        <% if (typeof tripPlans === 'undefined' || tripPlans.length === 0) { %>
+          <p class="small text-muted mb-3">No saved itineraries yet. Plan your dream trip day by day!</p>
+          <a href="/planner" class="btn btn-outline-primary btn-sm rounded-pill w-100">Open Trip Planner</a>
+        <% } else { %>
+          <div class="d-grid gap-3">
+            <% for (let p of tripPlans) { %>
+              <div class="p-3 border rounded-3 bg-light">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h6 class="fw-bold mb-1"><%= p.title %></h6>
+                    <small class="text-muted d-block"><%= p.originCity %> &rarr; <%= p.destinationName %></small>
+                    <small class="text-muted d-block"><%= p.startDate %> to <%= p.endDate %> · <%= p.travelers %> Pax</small>
+                    <% if (p.selectedHotel) { %><small class="d-block text-success"><i class="fa-solid fa-hotel me-1"></i><%= p.selectedHotel.title %></small><% } %>
+                    <% if (p.selectedFlight) { %><small class="d-block text-primary"><i class="fa-solid fa-plane me-1"></i><%= p.selectedFlight.airline %> <%= p.selectedFlight.flightNumber %></small><% } %>
+                    <div class="fw-bold text-primary mt-1">Est. &#8377;<%= (p.budget || 0).toLocaleString("en-IN") %></div>
+                  </div>
+                  <form action="/planner/<%= p._id %>/delete" method="POST">
+                    <button class="btn btn-sm btn-outline-danger rounded-pill">&times;</button>
+                  </form>
+                </div>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
 </div>

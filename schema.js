@@ -16,7 +16,12 @@ module.exports.listingschema = Joi.object({
             "Forest", 
             "Snow", 
             "Historical"
-        ).required() // Validate that category is one of the specified options
+        ).required(), // Validate that category is one of the specified options
+        propertyType: Joi.string().allow("", null),
+        city: Joi.string().allow("", null),
+        amenities: Joi.any(),
+        freeCancellation: Joi.any(),
+        breakfastIncluded: Joi.any()
     }).required()
 });
 

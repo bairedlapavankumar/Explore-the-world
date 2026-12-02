@@ -1,19 +1,56 @@
-<footer>
-    <div class ="f-info">
-   
-    <div class ="fa-info-socials">
-        <i class="fa-brands fa-square-facebook"></i>
-        <i class="fa-brands fa-square-instagram"></i>
-        <i class="fa-brands fa-linkedin"></i>
+<footer class="etw-footer">
+  <div class="container">
+    <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="etw-brand-badge"><i class="fa-solid fa-earth-asia me-1"></i>ETW</span>
+          <span class="fs-5 fw-bold text-white">ExploreWorld</span>
+        </div>
+        <p class="small mb-3">
+          Your all-in-one travel planner for verified flights, iconic heritage hotels, real destination guides, and custom day-by-day itineraries across India & the globe.
+        </p>
+        <div class="d-flex gap-3 fs-5">
+          <a href="/destinations" aria-label="Destinations"><i class="fa-brands fa-instagram"></i></a>
+          <a href="/flights" aria-label="Flights"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="/holidays" aria-label="Holidays"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="text-white fw-bold mb-3">Product</h6>
+        <ul class="list-unstyled d-grid gap-2 mb-0">
+          <li><a href="/flights">Flights</a></li>
+          <li><a href="/listings">Hotels & Stays</a></li>
+          <li><a href="/holidays">Holiday Packages</a></li>
+          <li><a href="/planner">Trip Planner</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h6 class="text-white fw-bold mb-3">Top Destinations</h6>
+        <ul class="list-unstyled d-grid gap-2 mb-0">
+          <li><a href="/destinations/goa">Goa Beaches</a></li>
+          <li><a href="/destinations/udaipur">Udaipur Palaces</a></li>
+          <li><a href="/destinations/ladakh">Leh-Ladakh</a></li>
+          <li><a href="/destinations/dubai">Dubai & Santorini</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3">
+        <h6 class="text-white fw-bold mb-3">Promo Codes</h6>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="badge bg-primary bg-opacity-25 border border-primary">FLYMONSOON</span>
+          <span class="badge bg-primary bg-opacity-25 border border-primary">MMTSUPER</span>
+          <span class="badge bg-primary bg-opacity-25 border border-primary">EXPLORE20</span>
+          <span class="badge bg-primary bg-opacity-25 border border-primary">STAYLUXE</span>
+        </div>
+        <p class="small mt-2 mb-0 text-white-50">Apply during flight, hotel, or package checkout.</p>
+      </div>
     </div>
-    <div class="f-info-brand">&copy;wanderlust private Limited</div>
-    <div class="f-info-links">
-        <a href="/privacy">
-            privacy
-        </a>
-        <a href="/Terms">
-            Terms
-        </a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 small">
+      <span>&copy; <%= new Date().getFullYear() %> Explore the World Travel Pvt. Ltd.</span>
+      <div class="d-flex gap-3">
+        <a href="/destinations">Real Locations</a>
+        <a href="/listings">Verified Hotels</a>
+        <a href="/planner">Build Itinerary</a>
+      </div>
     </div>
-</div>
+  </div>
 </footer>

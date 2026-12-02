@@ -1,36 +1,58 @@
 const Listing = require("../models/listing");
+const Destination = require("../models/destination");
+const Flight = require("../models/flight");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapToken = process.env.MAP_TOKEN || process.env.MAPBOX_TOKEN;
 const geocodingClient = mbxGeocoding({ accessToken: mapToken });
 
 module.exports.index = async (req, res) => {
-    const { category } = req.query; // Get the category from the query string
+    const { search = "", category = "", sort = "", minPrice = "", maxPrice = "", freeCancellation = "", breakfastIncluded = "" } = req.query;
 
     try {
-        let query = {};
-        
-        // Check if a category filter is provided
-        if (category) {
-            // Ensure categories is an array in the Listing model
-            query['categories'] = { $in: [category] }; // This will match if the category is in the categories array
+        const filter = {};
+
+        if (search && search.trim()) {
+            const regex = { $regex: search.trim(), $options: "i" };
+            filter.$or = [
+                { title: regex },
+                { location: regex },
+                { city: regex },
+                { country: regex },
+                { category: regex },
+                { propertyType: regex }
+            ];
         }
 
-        // Fetch listings from the database
-        const listings = await Listing.find(query);
+        if (category) {
+            filter.category = category;
+        }
 
-        // Sort listings to show the selected category first if it's included
-        const sortedListings = listings.sort((a, b) => {
-            if (category && a.categories.includes(category) && !b.categories.includes(category)) {
-                return -1; // a comes first
-            }
-            if (category && !a.categories.includes(category) && b.categories.includes(category)) {
-                return 1; // b comes first
-            }
-            return 0; // leave order unchanged
+        if (minPrice || maxPrice) {
+            filter.price = {};
+            if (minPrice) filter.price.$gte = Number(minPrice);
+            if (maxPrice) filter.price.$lte = Number(maxPrice);
+        }
+
+        if (freeCancellation === "true") filter.freeCancellation = true;
+        if (breakfastIncluded === "true") filter.breakfastIncluded = true;
+
+        let sortObj = { rating: -1, reviewCount: -1 };
+        if (sort === "price_asc") sortObj = { price: 1 };
+        if (sort === "price_desc") sortObj = { price: -1 };
+        if (sort === "rating") sortObj = { rating: -1 };
+
+        const [allListings, destinations, popularFlights] = await Promise.all([
+            Listing.find(filter).sort(sortObj),
+            Destination.find({}).sort({ region: -1, name: 1 }),
+            Flight.find({ stops: 0 }).sort({ priceEconomy: 1 }).limit(8)
+        ]);
+
+        res.render("listings/index.ejs", {
+            allListings,
+            destinations,
+            popularFlights,
+            query: { search, category, sort, minPrice, maxPrice, freeCancellation, breakfastIncluded }
         });
-
-        // Render the listings with the sorted results
-        res.render("listings/index.ejs", { allListings: sortedListings });
     } catch (error) {
         console.error(error);
         req.flash("error", "Something went wrong while fetching the listings!");
@@ -52,14 +74,36 @@ module.exports.showlisting = async (req, res) => {
                     path: "author",
                 },
             })
-            .populate("owner"); // Populate the owner field
+            .populate("owner");
 
         if (!listing) {
             req.flash("error", "Listing you requested does not exist!");
             return res.redirect("/listings");
         }
 
-        res.render("listings/show.ejs", { listing });
+        const cityQuery = (listing.city || listing.location || "").split(",")[0].trim();
+        const [relatedHotels, destination, flights] = await Promise.all([
+            Listing.find({
+                _id: { $ne: listing._id },
+                $or: [{ category: listing.category }, { country: listing.country }]
+            }).limit(3),
+            cityQuery
+                ? Destination.findOne({
+                      $or: [
+                          { name: { $regex: cityQuery, $options: "i" } },
+                          { airportCode: listing.airportCode || "__none__" }
+                      ]
+                  })
+                : null,
+            Flight.find({
+                $or: [
+                    { toCode: listing.airportCode || "__none__" },
+                    { toCity: cityQuery ? { $regex: cityQuery, $options: "i" } : "__none__" }
+                ]
+            }).sort({ priceEconomy: 1 }).limit(4)
+        ]);
+
+        res.render("listings/show.ejs", { listing, relatedHotels, destination, flights });
     } catch (error) {
         console.error(error);
         req.flash("error", "Something went wrong while fetching the listing details!");
@@ -69,25 +113,34 @@ module.exports.showlisting = async (req, res) => {
 
 module.exports.createlisting = async (req, res) => {
     try {
-        const response = await geocodingClient.forwardGeocode({
-            query: req.body.listing.location,
-            limit: 1,
-        }).send();
+        let geometry = { type: "Point", coordinates: [77.209, 28.6139] };
+        try {
+            const response = await geocodingClient.forwardGeocode({
+                query: `${req.body.listing.location}, ${req.body.listing.country}`,
+                limit: 1,
+            }).send();
+            if (response.body.features && response.body.features.length > 0) {
+                geometry = response.body.features[0].geometry;
+            }
+        } catch (geoErr) {
+            console.warn("Geocoding fallback used:", geoErr.message);
+        }
 
-        const url = req.file.path;
-        const filename = req.file.filename;
+        const url = req.file ? req.file.path : "/images/hotels/taj-mahal-palace.jpg";
+        const filename = req.file ? req.file.filename : "default-hotel";
 
         const newListing = new Listing(req.body.listing);
         newListing.owner = req.user._id;
         newListing.image = { url, filename };
-        newListing.geometry = response.body.features[0].geometry;
+        newListing.geometry = geometry;
+        if (!newListing.city) newListing.city = newListing.location;
 
         await newListing.save();
-        req.flash("success", "New Listing created");
-        res.redirect("/listings");
+        req.flash("success", "New Hotel/Listing created!");
+        res.redirect(`/listings/${newListing._id}`);
     } catch (error) {
         console.error("Error creating listing:", error);
-        req.flash("error", "Could not create listing!"); // More specific error handling could be added here
+        req.flash("error", "Could not create listing!");
         res.redirect("/listings/new");
     }
 };
@@ -102,7 +155,9 @@ module.exports.editlisting = async (req, res) => {
             return res.redirect("/listings");
         }
 
-        const originalImageUrl = listing.image.url.replace("/upload", "/upload/h_10,w_15");
+        const originalImageUrl = listing.image && listing.image.url
+            ? listing.image.url.replace("/upload", "/upload/h_200,w_300")
+            : "";
 
         res.render("listings/edit.ejs", { listing, originalImageUrl });
     } catch (err) {
@@ -117,7 +172,6 @@ module.exports.updatelisting = async (req, res) => {
     try {
         const updatedData = { ...req.body.listing };
 
-        // Check if a new file was uploaded
         if (req.file) { 
             const url = req.file.path;
             const filename = req.file.filename;
@@ -125,7 +179,7 @@ module.exports.updatelisting = async (req, res) => {
         }
 
         await Listing.findByIdAndUpdate(id, updatedData);
-        req.flash("success", "Listing updated");
+        req.flash("success", "Listing updated!");
         res.redirect(`/listings/${id}`);
     } catch (error) {
         console.error("Error updating listing:", error);
