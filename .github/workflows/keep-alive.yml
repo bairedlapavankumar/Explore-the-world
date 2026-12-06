@@ -1,0 +1,21 @@
+name: Keep Render Service Awake
+
+on:
+  schedule:
+    # Ping every 10 minutes so Render's 15-minute idle sleep does not trigger
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render /health endpoint
+        run: |
+          response=$(curl -sS -w "\nHTTP_STATUS:%{http_code}" --max-time 60 "https://explore-the-world-9vgi.onrender.com/health")
+          echo "$response"
+          status=$(echo "$response" | tail -n1 | sed 's/HTTP_STATUS://')
+          if [ "$status" != "200" ]; then
+            echo "Health check returned status $status"
+            exit 1
+          fi
